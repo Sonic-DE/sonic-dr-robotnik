@@ -14,11 +14,10 @@ Sonic Dr Robotnik is SonicDE's crash reporter: when an app crashes, it helps you
 
 - The crash reporter now uses one modern, consistent window in every mode, including safe and minimal modes.
 - Fixed a possible crash in the crash reporter when sending a report.
-- Behind the scenes: version update.
 
 ## 6.7.5 (2026-09-12)
 
-- Behind the scenes: version update.
+No SonicDE-specific changes in this release; it brings the package up to date with upstream.
 
 ## 6.7.4.1 (2026-08-12)
 
