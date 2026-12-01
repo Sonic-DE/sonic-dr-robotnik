@@ -2,6 +2,10 @@
 
 Sonic Dr Robotnik is SonicDE's crash reporter: when an app crashes, it helps you understand what happened and report the problem.
 
+## Unreleased
+
+- Behind the scenes: crashes in the launcher's new file search are filed with the launcher, and the file indexer's entries are gone.
+
 ## 6.8.2 (2026-11-10)
 
 - Behind the scenes: updated the project logo.
