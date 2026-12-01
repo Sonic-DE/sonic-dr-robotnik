@@ -375,13 +375,20 @@ void BacktraceGenerator::startProcessInternal()
     }
 
     m_temp = new QTemporaryFile;
-    m_temp->open();
+    auto preamble = new QTemporaryFile(m_proc);
+    // The debugger reads its commands from these files; without them it can't run.
+    if (!m_temp->open() || !preamble->open()) {
+        qCWarning(DRKONQI_LOG) << "Cannot create the debugger command files" << m_temp->errorString() << preamble->errorString();
+        resetProcessAndUnlock();
+        m_state = FailedToStart;
+        Q_EMIT stateChanged();
+        Q_EMIT failedToStart();
+        return;
+    }
     m_temp->write(m_debugger.backtraceBatchCommands().toLatin1());
     m_temp->write("\n", 1);
     m_temp->flush();
 
-    auto preamble = new QTemporaryFile(m_proc);
-    preamble->open();
     preamble->write(m_debugger.preambleCommands().toUtf8());
     preamble->write("\n", 1);
     preamble->flush();
