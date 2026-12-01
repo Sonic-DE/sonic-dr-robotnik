@@ -37,7 +37,7 @@ Query QueryCommand::expandQuery(Query &query, const QSet<QString> &seen) const
         }
 
         // Lists must be serialized manually. They could have a number of representations.
-        Q_ASSERT_X(value.type() != QVariant::StringList, Q_FUNC_INFO, qPrintable(QStringLiteral("Trying to auto serialize string list %1").arg(name)));
+        Q_ASSERT_X(value.typeId() != QMetaType::QStringList, Q_FUNC_INFO, qPrintable(QStringLiteral("Trying to auto serialize string list %1").arg(name)));
 
         // Either can't serialize or not set.
         if (value.toString().isEmpty()) {

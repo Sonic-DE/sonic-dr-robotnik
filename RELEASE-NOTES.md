@@ -5,7 +5,7 @@ Sonic Dr Robotnik is SonicDE's crash reporter: when an app crashes, it helps you
 ## Unreleased
 
 - If the crash reporter can't prepare the debugger, it now says the backtrace couldn't be created, instead of trying without its instructions.
-- Behind the scenes: crashes in the launcher's new file search are filed with the launcher, and the file indexer's entries are gone.
+- Behind the scenes: crashes in the launcher's new file search are filed with the launcher, the file indexer's entries are gone, and the crash reporter builds without compiler warnings.
 
 ## 6.8.2 (2026-11-10)
 

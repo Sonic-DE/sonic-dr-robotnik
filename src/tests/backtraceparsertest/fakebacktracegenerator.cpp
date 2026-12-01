@@ -10,7 +10,9 @@
 void FakeBacktraceGenerator::sendData(const QString &filename)
 {
     QFile file(filename);
-    file.open(QIODevice::ReadOnly | QIODevice::Text);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qFatal("cannot read %s", qPrintable(filename));
+    }
     QTextStream stream(&file);
 
     Q_EMIT starting();

@@ -78,7 +78,7 @@ private Q_SLOTS:
             // https://bugs.kde.org/show_bug.cgi?id=435442
             if (httpBlob.startsWith("GET /hi?informal=yes%2Bcertainly&password=%253C___m%26T9zSZ%3E0%2Cq%25FFDN")) {
                 QFile file(QFINDTESTDATA("data/hi.http"));
-                file.open(QFile::ReadOnly | QFile::Text);
+                QVERIFY(file.open(QFile::ReadOnly | QFile::Text));
                 socket->write(file.readAll());
                 socket->waitForBytesWritten();
                 socket->disconnect();
@@ -113,7 +113,7 @@ private Q_SLOTS:
             QString httpBlob = socket->readAll();
             qDebug() << httpBlob;
             QFile file(QFINDTESTDATA("data/error.http"));
-            file.open(QFile::ReadOnly | QFile::Text);
+            QVERIFY(file.open(QFile::ReadOnly | QFile::Text));
             socket->write(file.readAll());
             socket->waitForBytesWritten();
             socket->disconnect();
@@ -155,7 +155,7 @@ private Q_SLOTS:
                 auto parts = readBlob.split("\n");
                 if (parts.contains("PUT /put HTTP/1.1") && parts.contains("Content-Length: 12", Qt::CaseInsensitive) && parts.contains("hello there!")) {
                     QFile file(QFINDTESTDATA("data/put.http"));
-                    file.open(QFile::ReadOnly | QFile::Text);
+                    QVERIFY(file.open(QFile::ReadOnly | QFile::Text));
                     QByteArray ret = file.readAll();
                     ret.replace("\n", "\r\n");
                     qDebug() << ret;

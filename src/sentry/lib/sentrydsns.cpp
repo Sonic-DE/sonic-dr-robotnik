@@ -40,17 +40,17 @@ void SentryDSNs::load()
         QFile cacheFile(m_cachePath);
         if (reply->error() != QNetworkReply::NoError) {
             qWarning() << reply->error() << reply->errorString();
-            if (m_cache) {
-                // load cache instead.
-                cacheFile.open(QFile::ReadOnly);
+            QByteArray cached;
+            // load cache instead.
+            if (m_cache && cacheFile.open(QFile::ReadOnly)) {
+                cached = cacheFile.readAll();
             }
-            loadData(cacheFile.readAll());
+            loadData(cached);
             return;
         }
 
         const auto payload = reply->readAll();
-        if (m_cache) {
-            cacheFile.open(QFile::WriteOnly | QFile::Truncate);
+        if (m_cache && cacheFile.open(QFile::WriteOnly | QFile::Truncate)) {
             cacheFile.write(payload);
         }
         loadData(payload);

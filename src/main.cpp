@@ -82,7 +82,7 @@ void openDrKonqiDialog(DrKonqiDialog::GoTo to = DrKonqiDialog::GoTo::Main)
 #endif
 }
 
-void requestDrKonqiDialog(bool restarted, bool interactionAllowed)
+void requestDrKonqiDialog(bool /*restarted*/, bool interactionAllowed)
 {
     auto activation = interactionAllowed ? StatusNotifier::Activation::Allowed : StatusNotifier::Activation::NotAllowed;
     if (ReportInterface::self()->isCrashEventSendingEnabled()) {

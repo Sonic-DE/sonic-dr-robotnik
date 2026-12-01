@@ -42,7 +42,9 @@ void do_crash()
 
 void do_malloc()
 {
-    delete (char *)0xdead;
+    // Crashes on purpose; volatile keeps the compiler from seeing (and warning about) the bogus pointer.
+    char* volatile bogus = reinterpret_cast<char*>(0xdead);
+    delete bogus;
 }
 
 void do_div0()
