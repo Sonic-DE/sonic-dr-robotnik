@@ -12,6 +12,7 @@
 #include <KLocalizedString>
 #include <KNotification>
 #include <KService>
+#include <Sonic/Logging/Log>
 
 #include "../coredump.h"
 #include "decode.h"
@@ -129,7 +130,7 @@ bool GlobalNotifierTruck::handle(const Coredump &dump)
                     // Only here to scope the loopLocker. Nothing to actually do.
                 });
                 errorNotification->sendEvent();
-                qWarning() << "Failed to launch drkonqi-coredump-gui:" << job->errorString();
+                sonicWarning() << "Failed to launch drkonqi-coredump-gui:" << job->errorString();
             }
         });
         job->start();

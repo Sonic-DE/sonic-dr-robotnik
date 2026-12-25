@@ -9,10 +9,10 @@
 
 #include "productmapping.h"
 
-#include "drkonqi_debug.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 
 #include "bugzillalib.h"
 #include "crashedapplication.h"
@@ -64,8 +64,8 @@ void ProductMapping::mapUsingInternalFile(const QString &appName)
     const KConfigGroup mappings = mappingsFile.group(QStringLiteral("Mappings"));
     if (mappings.hasKey(appName)) {
         if (m_hasExternallyProvidedProductName) {
-            qCWarning(DRKONQI_LOG) << "Mapping found despite product information being provided by the application. Consider removing the mapping entry"
-                                   << appName;
+            sonicWarning() << "Mapping found despite product information being provided by the application. Consider removing the mapping entry"
+                           << appName;
         }
         QString mappingString = mappings.readEntry(appName);
         if (!mappingString.isEmpty()) {
@@ -75,11 +75,11 @@ void ProductMapping::mapUsingInternalFile(const QString &appName)
                 m_bugzillaComponent = list.at(1);
                 m_relatedBugzillaProducts = QStringList() << m_bugzillaProduct;
             } else {
-                qCWarning(DRKONQI_LOG) << "Error while reading mapping entry. Sections found " << list.count();
+                sonicWarning() << "Error while reading mapping entry. Sections found " << list.count();
             }
         } else {
-            qCWarning(DRKONQI_LOG) << "Error while reading mapping entry. Entry exists but it is empty "
-                                      "(or there was an error when reading)";
+            sonicWarning() << "Error while reading mapping entry. Entry exists but it is empty "
+                              "(or there was an error when reading)";
         }
     }
 }
@@ -97,8 +97,8 @@ void ProductMapping::getRelatedProductsUsingInternalFile(const QString &bugzilla
     if (productGroup.hasKey(bugzillaProduct)) {
         QString group = productGroup.readEntry(bugzillaProduct);
         if (group.isEmpty()) {
-            qCWarning(DRKONQI_LOG) << "Error while reading mapping entry. Entry exists but it is empty "
-                                      "(or there was an error when reading)";
+            sonicWarning() << "Error while reading mapping entry. Entry exists but it is empty "
+                              "(or there was an error when reading)";
             return;
         }
         groups = group.split(QLatin1Char('|'), Qt::SkipEmptyParts);
@@ -121,8 +121,8 @@ void ProductMapping::getRelatedProductsUsingInternalFile(const QString &bugzilla
                     m_relatedBugzillaProducts.append(relatedGroups);
                 }
             } else {
-                qCWarning(DRKONQI_LOG) << "Error while reading mapping entry. Entry exists but it is empty "
-                                          "(or there was an error when reading)";
+                sonicWarning() << "Error while reading mapping entry. Entry exists but it is empty "
+                                  "(or there was an error when reading)";
             }
         }
     }

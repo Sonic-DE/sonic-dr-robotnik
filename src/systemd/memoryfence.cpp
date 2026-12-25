@@ -14,7 +14,7 @@
 
 #include <KMemoryInfo>
 
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 #include "managerinterface.h"
 #include "propertiesinterface.h"
@@ -56,7 +56,7 @@ void MemoryFence::getUnit()
         watcher->deleteLater();
         QDBusPendingReply<QDBusObjectPath> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DRKONQI_LOG) << "Failed to get unit by pid" << reply.error();
+            sonicWarning() << "Failed to get unit by pid" << reply.error();
             Q_EMIT loaded();
             return;
         }
@@ -85,7 +85,7 @@ void MemoryFence::getMemory()
         watcher->deleteLater();
         QDBusPendingReply<QVariantMap> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DRKONQI_LOG) << "Failed to get properties" << reply.error();
+            sonicWarning() << "Failed to get properties" << reply.error();
             Q_EMIT loaded();
             return;
         }
@@ -119,22 +119,22 @@ void MemoryFence::applyProperties(qulonglong memoryCurrent, qulonglong memoryAva
         memoryAvailable = memoryAvailable - GiB;
     }
     const auto memoryAvailableGiB = memoryAvailable / GiB;
-    qWarning() << "Available memory (GiB):" << memoryAvailableGiB;
+    sonicWarning() << "Available memory (GiB):" << memoryAvailableGiB;
 
     constexpr auto lotsGiB = 12;
     constexpr auto someGiB = 4;
     constexpr auto littleGiB = 2;
     if (memoryAvailableGiB > lotsGiB) {
-        qCDebug(DRKONQI_LOG) << "Memory leeway is lots. We should be good";
+        sonicDebug() << "Memory leeway is lots. We should be good";
         m_size = Size::Spacious;
     } else if (memoryAvailableGiB > someGiB) {
-        qCDebug(DRKONQI_LOG) << "Memory leeway is some. We should run with constrained features set";
+        sonicDebug() << "Memory leeway is some. We should run with constrained features set";
         m_size = Size::Some;
     } else if (memoryAvailableGiB > littleGiB) {
-        qCDebug(DRKONQI_LOG) << "Memory leeway is little. We should run with even more constrained features set";
+        sonicDebug() << "Memory leeway is little. We should run with even more constrained features set";
         m_size = Size::Little;
     } else {
-        qCDebug(DRKONQI_LOG) << "Memory leeway is cramped. We may not be able to produce a trace";
+        sonicDebug() << "Memory leeway is cramped. We may not be able to produce a trace";
         m_size = Size::Cramped; // In cramped mode we get by with less than one 1GiB at the cost of trace usefulness (sentry picks up the slack)
     }
     Q_EMIT sizeChanged();
@@ -152,7 +152,7 @@ void MemoryFence::applyProperties(qulonglong memoryCurrent, qulonglong memoryAva
         watcher->deleteLater();
         QDBusPendingReply<void> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DRKONQI_LOG) << "Failed to set properties" << reply.error();
+            sonicWarning() << "Failed to set properties" << reply.error();
             // don't return, it's inconsequential at this point
         }
         Q_EMIT loaded();

@@ -46,14 +46,5 @@ set(lib_SRCS
     models/product.h
 )
 
-ecm_qt_declare_logging_category(
-    lib_SRCS
-    HEADER bugzilla_debug.h
-    IDENTIFIER BUGZILLA_LOG
-    CATEGORY_NAME org.kde.drkonqi.bugzilla
-    DESCRIPTION "drkonqi bugzilla"
-    EXPORT DRKONQI
-)
-
 add_library(qbugzilla STATIC ${lib_SRCS})
-target_link_libraries(qbugzilla PUBLIC Qt::Core Qt::Network KF6::CoreAddons)
+target_link_libraries(qbugzilla PUBLIC Qt::Core Qt::Network KF6::CoreAddons drkonqi-logging)

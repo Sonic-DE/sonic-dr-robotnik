@@ -13,12 +13,11 @@
 #include <cstring>
 
 #include <QByteArrayList>
-#include <QDebug>
 #include <QFile>
 #include <QRegularExpression>
 #include <QStorageInfo>
 
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -56,7 +55,7 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
         bool ok = false;
         const ino_t inode = inodeString.toULongLong(&ok);
         if (!ok) {
-            qCWarning(DRKONQI_LOG) << "inode appears to not be a ulonglong";
+            sonicWarning() << "inode appears to not be a ulonglong";
         }
         // remainder is the pathname
         const QByteArray pathname = QByteArray(strtok(nullptr, "\n")).simplified(); // simplify to make evaluation easier
@@ -66,7 +65,7 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
             continue;
         }
 
-        qCDebug(DRKONQI_LOG) << "Checking for file status" << pathname;
+        sonicDebug() << "Checking for file status" << pathname;
 
         if (pathname.startsWith(QByteArrayLiteral("/memfd"))) {
             // Qml.so's JIT shows up under memfd. This is a false positive as it isn't a real path in the
@@ -80,7 +79,7 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
         //   a degree
         // As a result we need to explicitly look for the main executable.
         if (pathname == exePath + deletedMarker) {
-            qCWarning(DRKONQI_LOG) << "Found deleted exe marker" << pathname;
+            sonicWarning() << "Found deleted exe marker" << pathname;
             return true;
         }
 
@@ -90,7 +89,7 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
 
         // Deleted marker always declares something missing. Even when we perform additional stat checks on it.
         if (pathname.endsWith(deletedMarker)) {
-            qCWarning(DRKONQI_LOG) << "Found deleted library marker" << pathname;
+            sonicWarning() << "Found deleted library marker" << pathname;
             return true;
         }
 
@@ -104,7 +103,7 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
             // The inode in the /maps is the actual underlying inode, not the st_ino we'll get when stating through
             // the overlay.
             if (QStorageInfo storageInfo(QString::fromUtf8(pathname)); storageInfo.fileSystemType().contains("overlay"_L1)) {
-                qCDebug(DRKONQI_LOG) << "Couldn't perform stat check because file is on overlayfs" << pathname;
+                sonicDebug() << "Couldn't perform stat check because file is on overlayfs" << pathname;
                 break;
             }
 
@@ -112,13 +111,13 @@ bool LinuxProc::hasMapsDeletedFiles(const QString &exePathString, const QByteArr
             };
             const int ret = stat(pathname.constData(), &info);
             if (ret == -1) {
-                qCWarning(DRKONQI_LOG) << "Couldn't stat file, assuming it was deleted" << pathname << strerror(errno);
+                sonicWarning() << "Couldn't stat file, assuming it was deleted" << pathname << strerror(errno);
                 return true;
                 break;
             }
 
             if (info.st_ino != inode) {
-                qCWarning(DRKONQI_LOG) << "Found mismatching inode on" << pathname << info.st_ino << inode;
+                sonicWarning() << "Found mismatching inode on" << pathname << info.st_ino << inode;
                 return true;
                 break;
             }

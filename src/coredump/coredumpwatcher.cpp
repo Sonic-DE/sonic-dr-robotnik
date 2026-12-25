@@ -5,7 +5,7 @@
 
 #include "coredumpwatcher.h"
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include <cerrno>
 #include <optional>
@@ -24,7 +24,7 @@ static std::optional<Coredump> makeDump(sd_journal *context)
 {
     auto cursorExpected = contextual_owning_ptr_call<char>(sd_journal_get_cursor, context, std::free);
     if (cursorExpected.ret != 0) {
-        qFatal("Failed to get entry cursor");
+        sonicFatal() << "Failed to get entry cursor";
         return std::nullopt;
     }
 
@@ -41,7 +41,7 @@ static std::optional<Coredump> makeDump(sd_journal *context)
         QByteArray entry(static_cast<const char *>(data), dataSize);
         const auto offset = entry.indexOf('=');
         if (offset < 0) {
-            qWarning() << "this entry looks funny it has no separating = character" << entry;
+            sonicWarning() << "this entry looks funny it has no separating = character" << entry;
             continue;
         }
 
@@ -78,7 +78,7 @@ void CoredumpWatcher::processLog()
         ++i;
         const auto optionalDump = makeDump(context.get());
         if (!optionalDump.has_value()) {
-            qWarning() << "Failed to make a dump :O";
+            sonicWarning() << "Failed to make a dump :O";
             continue;
         }
 
@@ -90,13 +90,13 @@ void CoredumpWatcher::processLog()
             continue;
         }
         if (dump.exe.isEmpty() && dump.filename.isEmpty()) {
-            qDebug() << "Entry doesn't look like a dump. This may have been a vaccum run. Nothing to process.";
+            sonicDebug() << "Entry doesn't look like a dump. This may have been a vaccum run. Nothing to process.";
             // Do not finish here. Vaccum log entires are created from real coredump processes. We should eventually
             // find a dump.
             continue;
         }
 
-        qDebug() << dump.exe << dump.pid << dump.filename;
+        sonicDebug() << dump.exe << dump.pid << dump.filename;
 
         Q_EMIT newDump(dump);
 

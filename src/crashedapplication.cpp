@@ -22,7 +22,7 @@
 
 #include <KIO/CommandLauncherJob>
 
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 CrashedApplication::CrashedApplication(int pid,
                                        int thread,
@@ -61,7 +61,7 @@ CrashedApplication::~CrashedApplication()
     if (!m_coreFile.isEmpty()) {
         const auto path = QFileInfo(m_coreFile).path();
         if (!path.isEmpty() && QFile::exists(path)) {
-            qCDebug(DRKONQI_LOG) << "Cleaning up" << path;
+            sonicDebug() << "Cleaning up" << path;
             QDir(path).removeRecursively();
         }
     }
@@ -216,7 +216,7 @@ void CrashedApplication::restart()
     connect(job, &KIO::CommandLauncherJob::result, this, [job, this] {
         m_restarted = (job->error() == KJob::NoError);
         if (!m_restarted) {
-            qCWarning(DRKONQI_LOG) << "Failed to restart:" << job->error() << job->errorString();
+            sonicWarning() << "Failed to restart:" << job->error() << job->errorString();
         }
         Q_EMIT restarted(m_restarted);
     });

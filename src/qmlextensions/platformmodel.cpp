@@ -11,8 +11,8 @@
 #include "bugzillaintegration/bugzillalib.h"
 #include "bugzillaintegration/libbugzilla/clients/bugfieldclient.h"
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
 #include "systeminformation.h"
+#include <Sonic/Logging/Log>
 
 void PlatformModel::setManager(BugzillaManager *manager)
 {
@@ -46,7 +46,7 @@ void PlatformModel::setManager(BugzillaManager *manager)
             endResetModel();
             Q_EMIT detectedPlatformRowChanged();
         } catch (Bugzilla::Exception &e) {
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             m_error = e.whatString();
             Q_EMIT errorChanged();
         }

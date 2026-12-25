@@ -7,6 +7,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <Sonic/Logging/Log>
 
 #include <QCoreApplication>
 #include <QQmlApplicationEngine>
@@ -65,7 +66,7 @@ void DrKonqiDialog::show(DrKonqiDialog::GoTo to)
         &QQmlApplicationEngine::objectCreationFailed,
         QCoreApplication::instance(),
         [] {
-            qCritical() << "Failed to load the QML crash dialog.";
+            sonicCritical() << "Failed to load the QML crash dialog.";
             QCoreApplication::exit(EXIT_FAILURE);
         },
         Qt::QueuedConnection);

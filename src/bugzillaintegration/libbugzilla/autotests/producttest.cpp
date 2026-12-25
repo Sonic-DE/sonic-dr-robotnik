@@ -4,8 +4,8 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QDebug>
 #include <QTest>
+#include <Sonic/Logging/Log>
 
 #include <clients/productclient.h>
 
@@ -36,7 +36,7 @@ public:
 
     [[nodiscard]] APIJob *post(const QString &path, const QByteArray &, const Query &query = Query()) const override
     {
-        qDebug() << path << query.toString();
+        sonicDebug() << path << query.toString();
         Q_UNREACHABLE();
         return nullptr;
     }

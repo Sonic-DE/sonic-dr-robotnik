@@ -6,6 +6,8 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
+#include <Sonic/Logging/Log>
+
 namespace Metadata
 {
 
@@ -35,7 +37,7 @@ namespace Metadata
         }
     }
 
-    qWarning() << "Unable to find file for pid" << pid << "expected at" << nameV2;
+    sonicWarning() << "Unable to find file for pid" << pid << "expected at" << nameV2;
     return {};
 }
 
@@ -47,7 +49,7 @@ namespace Metadata
 
     QFile file(drkonqiMetadataPath);
     if (!file.open(QFile::ReadOnly)) {
-        qWarning() << "Failed to open for reading:" << drkonqiMetadataPath;
+        sonicWarning() << "Failed to open for reading:" << drkonqiMetadataPath;
     }
 
     return QJsonDocument::fromJson(file.readAll()).object();
@@ -67,7 +69,7 @@ namespace Metadata
 
         if (key == QLatin1String("exe")) {
             if (value.endsWith(QStringLiteral("/drkonqi"))) {
-                qWarning() << "drkonqi crashed, we aren't going to invoke it again, we might be the reason it crashed :O";
+                sonicWarning() << "drkonqi crashed, we aren't going to invoke it again, we might be the reason it crashed :O";
                 return {};
             }
             // exe purely exists for our benefit, don't forward it to drkonqi.

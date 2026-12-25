@@ -9,7 +9,7 @@
 #include <KLocalizedString>
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include "../../bugzillaintegration/bugzillalib.h"
 #include "../../debugpackageinstaller.h"
@@ -28,13 +28,13 @@ public:
         connect(manager, &BugzillaManager::sendReportError, this, &BugzillaLibTest::sendReportError);
         connect(manager, &BugzillaManager::sendReportErrorInvalidValues, this, &BugzillaLibTest::sendBR2);
         manager->tryLogin(user, password);
-        qDebug() << "Login ...";
+        sonicDebug() << "Login ...";
     }
 
 private Q_SLOTS:
     void loginFinished(bool ok)
     {
-        qDebug() << "Login Finished" << ok;
+        sonicDebug() << "Login Finished" << ok;
         if (!ok) {
             return;
         }
@@ -60,7 +60,7 @@ private Q_SLOTS:
 
     void loginError(const QString &msg)
     {
-        qDebug() << "Login Error" << msg;
+        sonicDebug() << "Login Error" << msg;
     }
 
     void sendBR()
@@ -77,7 +77,7 @@ private Q_SLOTS:
         br.description = QStringLiteral("bla bla large");
 
         manager->sendReport(br);
-        qDebug() << "Trying to send bug report";
+        sonicDebug() << "Trying to send bug report";
     }
 
     void sendBR2()
@@ -94,17 +94,17 @@ private Q_SLOTS:
         br.description = QStringLiteral("bla bla large");
 
         manager->sendReport(br);
-        qDebug() << "Trying to send bug report";
+        sonicDebug() << "Trying to send bug report";
     }
 
     void reportSent(int num)
     {
-        qDebug() << "BR sent " << num << manager->urlForBug(num);
+        sonicDebug() << "BR sent " << num << manager->urlForBug(num);
     }
 
     void sendReportError(const QString &msg)
     {
-        qDebug() << "Error sending bug report" << msg;
+        sonicDebug() << "Error sending bug report" << msg;
     }
 
 private:
@@ -130,7 +130,7 @@ int main(int argc, char **argv)
     aboutData.processCommandLine(&parser);
 
     if (!parser.isSet(QStringLiteral("user")) || !parser.isSet(QStringLiteral("pass"))) {
-        qDebug() << "Provide bugstest.kde.org username and password. See help";
+        sonicDebug() << "Provide bugstest.kde.org username and password. See help";
         return 0;
     }
 

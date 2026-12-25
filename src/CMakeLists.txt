@@ -11,6 +11,11 @@ endif()
 
 configure_file(config-drkonqi.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-drkonqi.h)
 
+# Default Sonic Logging component for the static libraries below; a program
+# that declares its own component never pulls this archive member in.
+add_library(drkonqi-logging STATIC sonic_logging_component.cpp)
+target_link_libraries(drkonqi-logging PUBLIC Sonic::Logging)
+
 add_subdirectory(core)
 add_subdirectory(bugzillaintegration/libbugzilla)
 add_subdirectory(data)
@@ -67,15 +72,6 @@ set(drkonqi_SRCS
     bugzillaintegration/productmapping.h
 )
 
-ecm_qt_declare_logging_category(
-    drkonqi_SRCS
-    HEADER drkonqi_debug.h
-    IDENTIFIER DRKONQI_LOG
-    CATEGORY_NAME org.kde.drkonqi
-    DESCRIPTION "drkonqi"
-    EXPORT DRKONQI
-)
-
 # transient static lib we can use to link autotests against
 add_library(DrKonqiInternal STATIC ${drkonqi_SRCS})
 kconfig_add_kcfg_files(DrKonqiInternal GENERATE_MOC settings.kcfgc)
@@ -103,6 +99,7 @@ target_link_libraries(
     drkonqi_backtrace_parser
     drkonqi-core
     qbugzilla
+    drkonqi-logging
 )
 
 if(ENABLE_SYSTEMD_COREDUMP)

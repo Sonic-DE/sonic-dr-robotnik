@@ -2,9 +2,9 @@
 
 #include "coredumpexcavator.h"
 
-#include <QDebug>
 #include <QFile>
 #include <QProcess>
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -14,7 +14,7 @@ void CoredumpExcavator::excavateFromTo(const QString &coreFile, const std::share
     proc->setProcessChannelMode(QProcess::ForwardedErrorChannel); // stdout goes to file
     proc->setProgram("coredumpctl"_L1);
     proc->setArguments({"dump"_L1, "COREDUMP_FILENAME=%1"_L1.arg(coreFile)});
-    qDebug() << "excavating" << proc->arguments();
+    sonicDebug() << "excavating" << proc->arguments();
     connect(proc, &QProcess::readyReadStandardOutput, coreFileTarget.get(), [proc, coreFileTarget] {
         auto data = proc->readAllStandardOutput();
         while (data.size() != 0) {
@@ -23,7 +23,7 @@ void CoredumpExcavator::excavateFromTo(const QString &coreFile, const std::share
         }
     });
     connect(proc, &QProcess::finished, this, [this, proc, coreFileTarget](int exitCode, QProcess::ExitStatus exitStatus) mutable {
-        qDebug() << "Core dump excavation complete" << exitCode << exitStatus;
+        sonicDebug() << "Core dump excavation complete" << exitCode << exitStatus;
         proc->deleteLater();
         coreFileTarget->flush();
         Q_ASSERT(proc->readAllStandardOutput().size() == 0);

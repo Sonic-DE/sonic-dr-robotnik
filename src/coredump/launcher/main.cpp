@@ -9,7 +9,6 @@
 
 #include <chrono>
 
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -21,6 +20,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <Sonic/Logging/Logging>
 #include <kcrash_version.h>
 
 #include <drkonqipaths.h>
@@ -34,6 +34,8 @@
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.coredump.launcher")
 
 QJsonObject jsonObjectFromKConfigGroup(const KConfigGroup &group)
 {
@@ -86,9 +88,9 @@ QJsonObject jsonObjectFromKConfigGroup(const KConfigGroup &group)
         contextObject[Metadata::KCRASH_KEY] = kcrash;
     } else {
 #if KCRASH_VERSION >= QT_VERSION_CHECK(6, 23, 0)
-        qWarning() << "KCrash metadata not marked complete. Please file a bug at bugs.kde.org giving as much detail about the crash as possible and maybe "
-                      "include the file"
-                   << kcrashMetadataPath;
+        sonicWarning() << "KCrash metadata not marked complete. Please file a bug at bugs.kde.org giving as much detail about the crash as possible and maybe "
+                          "include the file"
+                       << kcrashMetadataPath;
 #endif
     }
 
@@ -144,7 +146,7 @@ void writeToDisk(const QJsonObject &contextObject, const QString &drkonqiMetadat
     if (file.open(QFile::WriteOnly | QFile::Truncate)) {
         file.write(QJsonDocument(contextObject).toJson());
     } else {
-        qWarning() << "Failed to open for writing:" << drkonqiMetadataPath;
+        sonicWarning() << "Failed to open for writing:" << drkonqiMetadataPath;
     }
 }
 
@@ -187,12 +189,12 @@ static bool tryDrkonqi(const Coredump &dump)
     }
 
     if (qEnvironmentVariableIsSet("KDE_DEBUG")) {
-        qWarning() << "KDE_DEBUG set. Not invoking DrKonqi.";
+        sonicWarning() << "KDE_DEBUG set. Not invoking DrKonqi.";
         return false;
     }
 
     if (Paths::drkonqiExe().isEmpty()) {
-        qWarning() << "Couldn't find drkonqi exe";
+        sonicWarning() << "Couldn't find drkonqi exe";
         return false;
     }
 
@@ -240,11 +242,12 @@ static void onNewDump(const Coredump &dump)
         return;
     }
 
-    qWarning() << "Nothing handled the dump :O";
+    sonicWarning() << "Nothing handled the dump :O";
 }
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QGuiApplication app(argc, argv);
     // Never let the launcher participate in session management. It will break things because we assume to be invoked by systemd sockets exclusively.
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
@@ -252,7 +255,7 @@ int main(int argc, char **argv)
     app.setOrganizationDomain(QStringLiteral("kde.org"));
 
     if (sd_listen_fds(false) != 1) {
-        qFatal("Not exactly one fd passed by systemd. Quel malheur!");
+        sonicFatal() << "Not exactly one fd passed by systemd. Quel malheur!";
         return 1;
     }
 
@@ -276,12 +279,12 @@ int main(int argc, char **argv)
         ppoll(&poll, 1, &time, nullptr);
 
         if (poll.revents & POLLERR) {
-            qFatal("Socket had an error");
+            sonicFatal() << "Socket had an error";
             break;
         }
 
         if (poll.revents & POLLNVAL) {
-            qFatal("Socket was invalid");
+            sonicFatal() << "Socket was invalid";
             break;
         }
 
@@ -298,7 +301,7 @@ int main(int argc, char **argv)
     QJsonParseError error{};
     const QJsonDocument document = QJsonDocument::fromJson(json, &error);
     if (error.error != QJsonParseError::NoError) {
-        qWarning() << "json parse error" << error.errorString();
+        sonicWarning() << "json parse error" << error.errorString();
         return 1;
     }
 

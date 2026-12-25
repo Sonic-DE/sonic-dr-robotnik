@@ -11,8 +11,8 @@
 #include <QJsonDocument>
 #include <QJsonValue>
 
-#include "debug.h"
 #include "sentrypaths.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
@@ -30,14 +30,14 @@ void SentryPostman::run()
 
     const auto cacheDir = SentryPaths::payloadsDir();
     if (cacheDir.isEmpty()) {
-        qCWarning(SENTRY_DEBUG) << "Failed to resolve payloadsDir";
+        sonicWarning() << "Failed to resolve payloadsDir";
         return;
     }
 
-    qCDebug(SENTRY_DEBUG) << "looking at " << cacheDir;
+    sonicDebug() << "looking at " << cacheDir;
     QDirIterator it(cacheDir, QDir::Files);
     if (!it.hasNext()) {
-        qCDebug(SENTRY_DEBUG) << "nothing there";
+        sonicDebug() << "nothing there";
         return; // nothing to process
     }
 
@@ -52,7 +52,7 @@ void SentryPostman::post(const QString &path, const QString &filename, const QDa
 {
     const auto currentTime = QDateTime::currentDateTime();
 
-    qCDebug(SENTRY_DEBUG) << "processing" << path;
+    sonicDebug() << "processing" << path;
     static constexpr auto daysInMonth = 30;
     if (currentTime - mtime >= daysInMonth * 24h) {
         // Incredibly old report. Probably not worth to submit it anymore. This can happen if the file is getting
@@ -68,7 +68,7 @@ void SentryPostman::post(const QString &path, const QString &filename, const QDa
 
     QFile file(path);
     if (!file.open(QFile::ReadOnly)) {
-        qCWarning(SENTRY_DEBUG) << "Failed to open" << path;
+        sonicWarning() << "Failed to open" << path;
         return;
     }
 
@@ -76,7 +76,7 @@ void SentryPostman::post(const QString &path, const QString &filename, const QDa
     file.reset();
     const auto dsn = doc["dsn"_L1].toString();
     if (dsn.isEmpty()) {
-        qCWarning(SENTRY_DEBUG) << "Missing DSN. Discarding" << path;
+        sonicWarning() << "Missing DSN. Discarding" << path;
         QFile::remove(path); // invalid, discard it
         return;
     }
@@ -85,18 +85,18 @@ void SentryPostman::post(const QString &path, const QString &filename, const QDa
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/x-sentry-envelope"_L1);
     request.setHeader(QNetworkRequest::UserAgentHeader, "DrKonqi"_L1);
     // Auth is handled through the payload itself, it should carry a DSN.
-    qCDebug(SENTRY_DEBUG) << "requesting" << request.url();
+    sonicDebug() << "requesting" << request.url();
 
     auto reply = m_connection.post(request, file.readAll());
     Transfer transfer{.path = path, .sentPath = SentryPaths::sentPayloadPath(filename), .reply = reply};
     QObject::connect(reply, &SentryReply::finished, this, [transfer] {
         transfer.reply->deleteLater();
-        qCDebug(SENTRY_DEBUG) << transfer.reply->error();
+        sonicDebug() << transfer.reply->error();
         if (transfer.reply->error() != QNetworkReply::NoError) {
-            qCWarning(SENTRY_DEBUG) << transfer.reply->error() << transfer.reply->errorString();
+            sonicWarning() << transfer.reply->error() << transfer.reply->errorString();
             return;
         }
-        qCDebug(SENTRY_DEBUG) << "renaming" << transfer.path << "to" << transfer.sentPath;
+        sonicDebug() << "renaming" << transfer.path << "to" << transfer.sentPath;
         if (QFile::exists(transfer.sentPath)) {
             QFile::remove(transfer.sentPath);
         }

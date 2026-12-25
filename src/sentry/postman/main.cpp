@@ -3,10 +3,15 @@
 
 #include <QCoreApplication>
 
+#include <Sonic/Logging/Logging>
+
 #include <sentrypostman.h>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.sentry.postman")
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
 
     SentryPostman postman;

@@ -18,6 +18,7 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <Sonic/Logging/Log>
 
 #include "backtracegenerator.h"
 #include "debuggermanager.h"
@@ -40,7 +41,7 @@ static void initializeCrash(bool safer, bool restarted, bool ownCrash = false, b
     // KCrashBackend constructs its models before rejecting PID 0. Do not run a
     // debugger or generate real crash events in this interface test.
     if (DrKonqi::init()) {
-        qFatal("The interface test unexpectedly initialized a real crash backend.");
+        sonicFatal() << "The interface test unexpectedly initialized a real crash backend.";
     }
     DrKonqi::debuggerManager()->backtraceGenerator()->setBackendFailed();
 }

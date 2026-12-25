@@ -4,7 +4,6 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QDebug>
 #include <QMutex>
 #include <QSignalSpy>
 #include <QTcpServer>
@@ -12,6 +11,7 @@
 #include <QThread>
 #include <QTimer>
 #include <QWaitCondition>
+#include <Sonic/Logging/Log>
 
 #include "../connection.h"
 
@@ -52,7 +52,7 @@ private Q_SLOTS:
 
     void testGet()
     {
-        qDebug() << Q_FUNC_INFO;
+        sonicDebug() << Q_FUNC_INFO;
         // qhttpserver is still in qt-labs. as a simple solution do some dumb
         // http socketing.
         QTcpServer t;
@@ -61,7 +61,7 @@ private Q_SLOTS:
             QTcpSocket *socket = t.nextPendingConnection();
             socket->waitForReadyRead();
             QString httpBlob = socket->readAll();
-            qDebug() << httpBlob;
+            sonicDebug() << httpBlob;
             // The query is important to see if this actually gets properly
             // passed along!
             // Reason it has a plus:
@@ -85,7 +85,7 @@ private Q_SLOTS:
                 socket->close();
                 return;
             }
-            qDebug() << httpBlob;
+            sonicDebug() << httpBlob;
             Q_ASSERT_X(false, "server", "Unexpected request");
         });
 
@@ -102,7 +102,7 @@ private Q_SLOTS:
 
     void testGetJsonError()
     {
-        qDebug() << Q_FUNC_INFO;
+        sonicDebug() << Q_FUNC_INFO;
         // qhttpserver is still in qt-labs. as a simple solution do some dumb
         // http socketing.
         QTcpServer t;
@@ -111,7 +111,7 @@ private Q_SLOTS:
             QTcpSocket *socket = t.nextPendingConnection();
             socket->waitForReadyRead();
             QString httpBlob = socket->readAll();
-            qDebug() << httpBlob;
+            sonicDebug() << httpBlob;
             QFile file(QFINDTESTDATA("data/error.http"));
             QVERIFY(file.open(QFile::ReadOnly | QFile::Text));
             socket->write(file.readAll());
@@ -133,7 +133,7 @@ private Q_SLOTS:
 
     void testPut()
     {
-        qDebug() << Q_FUNC_INFO;
+        sonicDebug() << Q_FUNC_INFO;
         // qhttpserver is still in qt-labs. as a simple solution do some dumb
         // http socketing.
         QThread thread;
@@ -158,14 +158,14 @@ private Q_SLOTS:
                     QVERIFY(file.open(QFile::ReadOnly | QFile::Text));
                     QByteArray ret = file.readAll();
                     ret.replace("\n", "\r\n");
-                    qDebug() << ret;
+                    sonicDebug() << ret;
                     socket->write(ret);
                     socket->waitForBytesWritten();
                     socket->disconnect();
                     socket->close();
-                    qDebug() << "socket closed";
+                    sonicDebug() << "socket closed";
                 } else {
-                    qWarning() << "Unexpected request" << readBlob;
+                    sonicWarning() << "Unexpected request" << readBlob;
                 }
             });
         });

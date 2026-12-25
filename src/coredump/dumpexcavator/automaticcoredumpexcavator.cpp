@@ -14,8 +14,8 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusUnixFileDescriptor>
-#include <QDebug>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 
 #include "coredumpexcavator.h"
 
@@ -43,18 +43,18 @@ void AutomaticCoredumpExcavator::excavateFrom(const QString &coredumpFilename)
 
     auto coreFile = std::make_shared<QFile>(coreFileTarget);
     if (coreFile->exists()) {
-        qDebug() << "Core already exists, returning early";
+        sonicDebug() << "Core already exists, returning early";
         Q_EMIT excavated(coreFileTarget);
         return;
     }
     if (!coreFile->open(QFile::WriteOnly, QFile::ReadUser | QFile::WriteUser)) {
-        qWarning() << "Failed to open coreFileTarget" << coreFileTarget << coreFile->errorString();
+        sonicWarning() << "Failed to open coreFileTarget" << coreFileTarget << coreFile->errorString();
         Q_EMIT failed();
         return;
     }
 
     if (!coredumpFileInfo.exists()) {
-        qWarning() << "Coredump file does not exist" << coredumpFilename;
+        sonicWarning() << "Coredump file does not exist" << coredumpFilename;
         Q_EMIT failed();
         return;
     }
@@ -63,7 +63,7 @@ void AutomaticCoredumpExcavator::excavateFrom(const QString &coredumpFilename)
         auto excavator = new CoredumpExcavator(this);
         connect(excavator, &CoredumpExcavator::excavated, this, [this, coreFileTarget](int exitCode) {
             if (exitCode != 0) {
-                qWarning() << "Failed to excavate core from file:" << exitCode;
+                sonicWarning() << "Failed to excavate core from file:" << exitCode;
                 Q_EMIT failed();
                 return;
             }
@@ -79,10 +79,10 @@ void AutomaticCoredumpExcavator::excavateFrom(const QString &coredumpFilename)
         QObject::connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, coreFileTarget] {
             watcher->deleteLater();
             QDBusReply<void> reply = *watcher;
-            qWarning() << reply.isValid() << reply.error();
+            sonicWarning() << reply.isValid() << reply.error();
             if (!reply.isValid()) {
                 m_coreDir = nullptr;
-                qWarning() << "Failed to excavate core as admin:" << reply.error();
+                sonicWarning() << "Failed to excavate core as admin:" << reply.error();
                 Q_EMIT failed();
                 return;
             }

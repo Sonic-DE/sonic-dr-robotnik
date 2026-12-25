@@ -17,7 +17,6 @@
 #include <sys/utsname.h>
 #endif
 
-#include "drkonqi_debug.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <KCoreAddons>
@@ -26,6 +25,7 @@
 #include <KSharedConfig>
 #include <KWindowSystem>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 #include <kcoreaddons_version.h>
 
 static const QString OS_UNSPECIFIED = QStringLiteral("unspecified");
@@ -116,7 +116,7 @@ void SystemInformation::tryToSetBugzillaPlatformFromExternalInfo()
     // Run lsb_release async
     QString lsb_release = m_infoConfig.lsbReleasePath;
     if (!lsb_release.isEmpty()) {
-        qCDebug(DRKONQI_LOG) << "found lsb_release";
+        sonicDebug() << "found lsb_release";
         auto *process = new KProcess();
         process->setOutputChannelMode(KProcess::OnlyStdoutChannel);
         process->setEnv(QStringLiteral("LC_ALL"), QStringLiteral("C.UTF-8"));
@@ -211,7 +211,7 @@ QString SystemInformation::fetchOSDetailInformation() const
     }
 
     if ((*unameFunc)(&buf) == -1) {
-        qCDebug(DRKONQI_LOG) << "call to uname failed" << errno;
+        sonicDebug() << "call to uname failed" << errno;
     } else {
         operatingSystem = QString::fromLocal8Bit(buf.sysname) + QLatin1Char(' ') + QString::fromLocal8Bit(buf.release) + QLatin1Char(' ')
             + QString::fromLocal8Bit(buf.machine);

@@ -6,7 +6,7 @@
 
 #include <QVariant>
 
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 static const char kWalletEntryUsername[] = "username";
 static const char kWalletEntryPassword[] = "password";
@@ -19,13 +19,13 @@ void CredentialStore::openWallet()
 {
     // Store if the wallet was previously opened so we can know if we should close it later
     m_walletWasOpenedBefore = KWallet::Wallet::isOpen(KWallet::Wallet::NetworkWallet());
-    qCDebug(DRKONQI_LOG) << "Wallet was open?" << m_walletWasOpenedBefore;
+    sonicDebug() << "Wallet was open?" << m_walletWasOpenedBefore;
 
     // Request open the wallet
     const WId windowId = m_window ? m_window->winId() : 0;
 
     m_wallet = KWallet::Wallet::openWallet(KWallet::Wallet::NetworkWallet(), windowId);
-    qCDebug(DRKONQI_LOG) << "wallet?" << m_wallet;
+    sonicDebug() << "wallet?" << m_wallet;
 }
 
 bool CredentialStore::kWalletEntryExists(const QString &entryName)
@@ -38,11 +38,11 @@ void CredentialStore::load()
     if (m_wallet) { // already open, nothing to do
         return;
     }
-    qCDebug(DRKONQI_LOG) << "Wallet not open";
+    sonicDebug() << "Wallet not open";
     QString username;
     QString password;
     if (kWalletEntryExists(m_walletEntryName)) { // Key exists!
-        qCDebug(DRKONQI_LOG) << "wallet entry exists";
+        sonicDebug() << "wallet entry exists";
         openWallet();
         // Was the wallet opened?
         if (m_wallet) {
@@ -55,7 +55,7 @@ void CredentialStore::load()
             password = values.value(QLatin1String(kWalletEntryPassword));
         }
     } else if (kWalletEntryExists(konquerorKWalletEntryName)) {
-        qCDebug(DRKONQI_LOG) << "wallet entry does not exist";
+        sonicDebug() << "wallet entry does not exist";
         // If the DrKonqi entry is empty, but a Konqueror entry exists, use and copy it.
         openWallet();
         if (m_wallet) {
@@ -76,11 +76,11 @@ void CredentialStore::load()
 
 void CredentialStore::store()
 {
-    qCDebug(DRKONQI_LOG) << "trying to store credentials";
+    sonicDebug() << "trying to store credentials";
     if (!m_wallet) {
         openWallet();
     }
-    qCDebug(DRKONQI_LOG) << "Wallet opened?" << m_wallet;
+    sonicDebug() << "Wallet opened?" << m_wallet;
     // Got wallet open ?
     if (!m_wallet) {
         return;

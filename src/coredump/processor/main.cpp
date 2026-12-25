@@ -8,7 +8,6 @@
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QFile>
 #include <QJsonDocument>
 #include <QLocalSocket>
@@ -20,12 +19,16 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#include <Sonic/Logging/Logging>
+
 #include <coredump.h>
 #include <coredumpwatcher.h>
 #include <socket.h>
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.coredump.processor")
 
 namespace
 {
@@ -50,6 +53,7 @@ namespace
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("drkonqi-coredump-helper"));
     app.setOrganizationDomain(QStringLiteral("kde.org"));
@@ -91,7 +95,7 @@ int main(int argc, char **argv)
         if (isOwnExe(dump.exe)) {
             // Neither an error nor fatal. Our own crashes are in the journal and in systemd-coredump's
             // storage either way, they simply mustn't go around the loop once more.
-            qWarning() << "Not processing the crash of our own binary:" << dump.exe;
+            sonicWarning() << "Not processing the crash of our own binary:" << dump.exe;
             return;
         }
 
@@ -110,7 +114,7 @@ int main(int argc, char **argv)
         if (!QFile::exists(QString::fromUtf8(socketPath))) {
             // This is intentionally not an error or fatal, not all users necessarily have
             // a socket or drkonqi!
-            qWarning() << "The socket path doesn't exist @" << socketPath;
+            sonicWarning() << "The socket path doesn't exist @" << socketPath;
             Q_EMIT watcher.finished();
             return;
         }
@@ -161,7 +165,7 @@ int main(int argc, char **argv)
                 data = data.mid(written);
                 s.waitForBytesWritten();
             } else if (s.state() != QLocalSocket::ConnectedState) {
-                qWarning() << "socket state unexpectedly" << s.state() << "aborting crash processing";
+                sonicWarning() << "socket state unexpectedly" << s.state() << "aborting crash processing";
                 qApp->quit();
                 return;
             }
@@ -178,8 +182,8 @@ int main(int argc, char **argv)
         &watcher,
         &CoredumpWatcher::error,
         &app,
-        [](const QString &msg) {
-            qWarning() << msg;
+        [](const QString& msg) {
+            sonicWarning() << msg;
             qApp->exit(1);
         },
         Qt::QueuedConnection);

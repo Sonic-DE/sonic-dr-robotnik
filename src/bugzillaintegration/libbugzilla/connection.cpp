@@ -9,7 +9,7 @@
 #include <QNetworkAccessManager>
 #include <QUrlQuery>
 
-#include "bugzilla_debug.h"
+#include <Sonic/Logging/Log>
 
 namespace Bugzilla
 {
@@ -49,7 +49,7 @@ void HTTPConnection::setToken(const QString &authToken)
 
 APIJob *HTTPConnection::get(const QString &path, const Query &query) const
 {
-    qCDebug(BUGZILLA_LOG) << path << query.toString();
+    sonicDebug() << path << query.toString();
     auto job = new NetworkAPIJob(url(path, query), [](QNetworkAccessManager &manager, QNetworkRequest &request) -> QNetworkReply * {
         return manager.get(request);
     });
@@ -58,7 +58,7 @@ APIJob *HTTPConnection::get(const QString &path, const Query &query) const
 
 APIJob *HTTPConnection::post(const QString &path, const QByteArray &data, const Query &query) const
 {
-    qCDebug(BUGZILLA_LOG) << path << query.toString();
+    sonicDebug() << path << query.toString();
     auto job = new NetworkAPIJob(url(path, query), [data](QNetworkAccessManager &manager, QNetworkRequest &request) -> QNetworkReply * {
         return manager.post(request, data);
     });
@@ -67,7 +67,7 @@ APIJob *HTTPConnection::post(const QString &path, const QByteArray &data, const 
 
 APIJob *HTTPConnection::put(const QString &path, const QByteArray &data, const Query &query) const
 {
-    qCDebug(BUGZILLA_LOG) << path << query.toString();
+    sonicDebug() << path << query.toString();
     auto job = new NetworkAPIJob(url(path, query), [data](QNetworkAccessManager &manager, QNetworkRequest &request) -> QNetworkReply * {
         return manager.put(request, data);
     });

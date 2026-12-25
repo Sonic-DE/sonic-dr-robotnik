@@ -11,7 +11,7 @@
 #include <QUrl>
 
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 class BugReportAddress : public QString {
 public:
@@ -19,7 +19,7 @@ public:
         : QString(looksLikeKDE(address) ? DrKonqi::kdeBugzillaURL() : address)
     {
         if (!isKdeBugzilla()) {
-            qCWarning(DRKONQI_LOG) << "This application doesn't seem to be from KDE. Refusing to report to KDE infrastructure!";
+            sonicWarning() << "This application doesn't seem to be from KDE. Refusing to report to KDE infrastructure!";
         }
     }
 
@@ -41,7 +41,7 @@ private:
 
         QUrl url(address, QUrl::StrictMode);
         if (!url.isValid()) {
-            qCWarning(DRKONQI_LOG) << "Invalid URI" << address;
+            sonicWarning() << "Invalid URI" << address;
             return false;
         }
 

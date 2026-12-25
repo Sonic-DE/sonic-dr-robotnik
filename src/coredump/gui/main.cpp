@@ -3,7 +3,6 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -11,6 +10,7 @@
 #include <KAboutData>
 #include <KConfigGroup>
 #include <KLocalizedString>
+#include <Sonic/Logging/Logging>
 
 #include <config-drkonqi.h>
 #include <coredumpwatcher.h>
@@ -19,8 +19,11 @@
 #include "Patient.h"
 #include "PatientModel.h"
 
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.coredump.gui")
+
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("drkonqi-coredump-gui"));
     app.setOrganizationDomain(QStringLiteral("kde.org"));
@@ -57,7 +60,7 @@ int main(int argc, char *argv[])
         &app,
         [url](QObject *obj, const QUrl &objUrl) {
             if (!obj && url == objUrl) {
-                qWarning() << "ABORT ABORT";
+                sonicWarning() << "ABORT ABORT";
                 QCoreApplication::exit(-1);
             }
         },

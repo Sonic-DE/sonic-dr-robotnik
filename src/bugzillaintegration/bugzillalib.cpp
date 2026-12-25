@@ -14,12 +14,12 @@
 #include <QRegularExpression>
 
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
 #include "libbugzilla/bugzilla.h"
 #include "libbugzilla/clients/attachmentclient.h"
 #include "libbugzilla/clients/bugclient.h"
 #include "libbugzilla/clients/productclient.h"
 #include "libbugzilla/connection.h"
+#include <Sonic/Logging/Log>
 
 static const char showBugUrl[] = "show_bug.cgi?id=%1";
 
@@ -103,7 +103,7 @@ void BugzillaManager::lookupVersion()
         } catch (Bugzilla::Exception &e) {
             // Version detection problems simply mean we'll not mark the version
             // found and the UI will not allow reporting.
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             Q_EMIT bugzillaVersionError(e.whatString());
         }
     });
@@ -131,11 +131,11 @@ void BugzillaManager::setFeaturesForVersion(const QString &version)
         digits << QLatin1String("0");
     }
     if (digits.count() > nVersionParts) {
-        qCWarning(DRKONQI_LOG)
+        sonicWarning()
             << QStringLiteral("Current Bugzilla version %1 has more than %2 parts. Check that this is not a problem.").arg(version).arg(nVersionParts);
     }
 
-    qCDebug(DRKONQI_LOG) << "VERSION" << version;
+    sonicDebug() << "VERSION" << version;
 }
 
 void BugzillaManager::tryLogin(const QString &username, const QString &password)
@@ -171,7 +171,7 @@ void BugzillaManager::refreshToken()
 
             Q_EMIT loginFinished(true);
         } catch (Bugzilla::Exception &e) {
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             // Version detection problems simply mean we'll not mark the version
             // found and the UI will not allow reporting.
             Q_EMIT loginError(e.whatString());
@@ -198,7 +198,7 @@ void BugzillaManager::sendReport(const Bugzilla::NewBug &bug)
             Q_ASSERT(id > 0);
             Q_EMIT reportSent(id);
         } catch (Bugzilla::Exception &e) {
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             Q_EMIT sendReportError(e.whatString());
         }
     });
@@ -221,7 +221,7 @@ void BugzillaManager::attachTextToReport(const QString &text, const QString &fil
             Q_ASSERT(attachmentIds.size() == 1); // NB: attachmentIds are not bug ids!
             Q_EMIT attachToReportSent(bugId);
         } catch (Bugzilla::Exception &e) {
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             Q_EMIT attachToReportError(e.whatString());
         }
     });
@@ -236,7 +236,7 @@ void BugzillaManager::fetchProductInfo(const QString &product)
             Q_ASSERT(ptr);
             Q_EMIT productInfoFetched(ptr);
         } catch (Bugzilla::Exception &e) {
-            qCWarning(DRKONQI_LOG) << e.whatString();
+            sonicWarning() << e.whatString();
             // This doesn't have a string because it is actually not used for
             // anything...
             Q_EMIT productInfoError();

@@ -8,7 +8,7 @@
 #include "backtraceparsergdb.h"
 #include "backtraceparserlldb.h"
 #include "backtraceparsernull.h"
-#include "drkonqi_parser_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QMetaEnum>
 #include <QRegularExpression>
@@ -162,7 +162,7 @@ static bool lineIsStackBase(const BacktraceLine &line)
 
 /* This function returns true if the given stack frame line is the top of the bactrace
    and thus the parser should not rate any frames above that one. This is used to avoid
-   rating the stack frames of abort(), assert(), Q_ASSERT() and qCCritical(DRKONQI_PARSER_LOG) */
+   rating the stack frames of abort(), assert(), Q_ASSERT() and sonicCritical() */
 static bool lineIsStackTop(const BacktraceLine &line)
 {
     // optimization. if there is no function name, do not bother to check it
@@ -284,7 +284,7 @@ void BacktraceParser::calculateRatingData()
         rating += static_cast<uint>(line.rating()) * multiplier;
         bestPossibleRating += static_cast<uint>(BacktraceLine::BestRating) * multiplier;
 
-        qCDebug(DRKONQI_PARSER_LOG) << line.rating() << line.toString();
+        sonicDebug() << line.rating() << line.toString();
     }
 
     d->m_librariesWithMissingDebugSymbols.removeDuplicates();
@@ -338,10 +338,10 @@ void BacktraceParser::calculateRatingData()
         }
     }
 
-    qCDebug(DRKONQI_PARSER_LOG) << "Rating:" << rating << "out of" << bestPossibleRating
-                                << "Usefulness:" << staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("Usefulness")).valueToKey(d->m_usefulness);
-    qCDebug(DRKONQI_PARSER_LOG) << "90%:" << (bestPossibleRating * 0.90) << "70%:" << (bestPossibleRating * 0.70) << "40%:" << (bestPossibleRating * 0.40);
-    qCDebug(DRKONQI_PARSER_LOG) << "Have seen stack base:" << haveSeenStackBase << "Lines counted:" << counter;
+    sonicDebug() << "Rating:" << rating << "out of" << bestPossibleRating
+                 << "Usefulness:" << staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("Usefulness")).valueToKey(d->m_usefulness);
+    sonicDebug() << "90%:" << (bestPossibleRating * 0.90) << "70%:" << (bestPossibleRating * 0.70) << "40%:" << (bestPossibleRating * 0.40);
+    sonicDebug() << "Have seen stack base:" << haveSeenStackBase << "Lines counted:" << counter;
 }
 
 QString BacktraceParser::informationLines() const

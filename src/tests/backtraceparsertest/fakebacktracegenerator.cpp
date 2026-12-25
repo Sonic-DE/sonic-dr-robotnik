@@ -6,12 +6,13 @@
 #include "fakebacktracegenerator.h"
 #include <QFile>
 #include <QTextStream>
+#include <Sonic/Logging/Log>
 
 void FakeBacktraceGenerator::sendData(const QString &filename)
 {
     QFile file(filename);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qFatal("cannot read %s", qPrintable(filename));
+        sonicFatal() << "cannot read" << filename;
     }
     QTextStream stream(&file);
 

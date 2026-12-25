@@ -13,7 +13,10 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QtConcurrentMap>
+#include <Sonic/Logging/Log>
 #include <assert.h>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.crashtest")
 
 enum CrashType {
     Crash,
@@ -82,7 +85,7 @@ void do_threads()
 void do_fatalErrorMessage()
 {
     KCrash::setErrorMessage(QStringLiteral("So long, my friends..."));
-    qFatal("So long!\n");
+    sonicFatal() << "So long!";
 }
 
 void level4(int t)

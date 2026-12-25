@@ -16,11 +16,11 @@
 #include <QRegularExpression>
 #include <QTimer>
 
-#include "drkonqi_debug.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <KCrash>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 
 #include <metadata.h>
 
@@ -73,7 +73,7 @@ bool KCrashBackend::init()
 
     // check whether the attached process exists and whether we have permissions to inspect it
     if (crashedApplication()->pid() <= 0) {
-        qCWarning(DRKONQI_LOG) << "Invalid pid specified";
+        sonicWarning() << "Invalid pid specified";
         return false;
     }
 
@@ -81,10 +81,10 @@ bool KCrashBackend::init()
     if (::kill(crashedApplication()->pid(), 0) < 0) {
         switch (errno) {
         case EPERM:
-            qCWarning(DRKONQI_LOG) << "DrKonqi doesn't have permissions to inspect the specified process";
+            sonicWarning() << "DrKonqi doesn't have permissions to inspect the specified process";
             break;
         case ESRCH:
-            qCWarning(DRKONQI_LOG) << "The specified process does not exist.";
+            sonicWarning() << "The specified process does not exist.";
             break;
         default:
             break;
@@ -129,7 +129,7 @@ CrashedApplication *KCrashBackend::constructCrashedApplication()
     const QString exeProcPath(procPath + QStringLiteral("/exe"));
     if (QFileInfo::exists(exeProcPath)) {
         // on linux, the fastest and most reliable way is to get the path from /proc
-        qCDebug(DRKONQI_LOG) << "Using /proc to determine executable path";
+        sonicDebug() << "Using /proc to determine executable path";
         const QString exePath = QFile::symLinkTarget(exeProcPath);
 
         executable.setFile(exePath);
@@ -142,10 +142,10 @@ CrashedApplication *KCrashBackend::constructCrashedApplication()
         if (mapsFile.open(QFile::ReadOnly)) {
             hasDeletedFiles = LinuxProc::hasMapsDeletedFiles(exePath, mapsFile.readAll(), LinuxProc::Check::DeletedMarker);
         } else {
-            qCWarning(DRKONQI_LOG) << "failed to open maps file" << mapsPath;
+            sonicWarning() << "failed to open maps file" << mapsPath;
         }
 
-        qCDebug(DRKONQI_LOG) << "exe" << exePath << "has deleted files:" << hasDeletedFiles;
+        sonicDebug() << "exe" << exePath << "has deleted files:" << hasDeletedFiles;
     } else {
         if (DrKonqi::isKdeinit()) {
             executable = QFileInfo(QStandardPaths::findExecutable(QStringLiteral("kdeinit5")));
@@ -163,8 +163,8 @@ CrashedApplication *KCrashBackend::constructCrashedApplication()
         }
     }
 
-    qCDebug(DRKONQI_LOG) << "Executable is:" << executable.absoluteFilePath();
-    qCDebug(DRKONQI_LOG) << "Executable exists:" << executable.exists();
+    sonicDebug() << "Executable is:" << executable.absoluteFilePath();
+    sonicDebug() << "Executable exists:" << executable.exists();
 
     // We could support ANR by assuming time==now and bootid==current, but this backend is a bit dated anyway, so probably not
     // worth it => always assume it wasn't ANR.
@@ -199,14 +199,14 @@ DebuggerManager *KCrashBackend::constructDebuggerManager()
     const QList<Debugger> internalDebuggers = Debugger::availableInternalDebuggers(QStringLiteral("KCrash"));
 
     const Debugger preferredDebugger(Debugger::findDebugger(internalDebuggers, defaultDebuggerName));
-    qCDebug(DRKONQI_LOG) << "Using debugger:" << preferredDebugger.codeName();
+    sonicDebug() << "Using debugger:" << preferredDebugger.codeName();
     return new DebuggerManager(preferredDebugger, this);
 }
 
 void KCrashBackend::stopAttachedProcess()
 {
     if (m_state == ProcessRunning) {
-        qCDebug(DRKONQI_LOG) << "Sending SIGSTOP to process";
+        sonicDebug() << "Sending SIGSTOP to process";
         ::kill(crashedApplication()->pid(), SIGSTOP);
         m_state = ProcessStopped;
     }
@@ -215,7 +215,7 @@ void KCrashBackend::stopAttachedProcess()
 void KCrashBackend::continueAttachedProcess()
 {
     if (m_state == ProcessStopped) {
-        qCDebug(DRKONQI_LOG) << "Sending SIGCONT to process";
+        sonicDebug() << "Sending SIGCONT to process";
         ::kill(crashedApplication()->pid(), SIGCONT);
         m_state = ProcessRunning;
     }

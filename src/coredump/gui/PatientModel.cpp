@@ -5,8 +5,8 @@
 
 #include <chrono>
 
-#include <QDebug>
 #include <QMetaMethod>
+#include <Sonic/Logging/Log>
 
 using namespace std::chrono_literals;
 
@@ -113,7 +113,7 @@ void PatientModel::propertyChanged()
     Q_ASSERT(role != -1);
     const int index = m_objects.indexOf(sender());
     Q_ASSERT(index != -1);
-    qDebug() << "PROPERTY CHANGED (" << index << ") :: " << role << roleNames().value(role);
+    sonicDebug() << "PROPERTY CHANGED (" << index << ") :: " << role << roleNames().value(role);
     Q_EMIT dataChanged(createIndex(index, 0), createIndex(index, 0), {role});
 }
 

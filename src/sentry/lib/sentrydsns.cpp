@@ -10,6 +10,8 @@
 #include <QNetworkReply>
 #include <QStandardPaths>
 
+#include <Sonic/Logging/Log>
+
 #include "sentryconnection.h"
 
 using namespace Qt::StringLiterals;
@@ -39,7 +41,7 @@ void SentryDSNs::load()
         // Note: not using QNetworkDiskCache since it doesn't add much for a single request
         QFile cacheFile(m_cachePath);
         if (reply->error() != QNetworkReply::NoError) {
-            qWarning() << reply->error() << reply->errorString();
+            sonicWarning() << reply->error() << reply->errorString();
             QByteArray cached;
             // load cache instead.
             if (m_cache && cacheFile.open(QFile::ReadOnly)) {

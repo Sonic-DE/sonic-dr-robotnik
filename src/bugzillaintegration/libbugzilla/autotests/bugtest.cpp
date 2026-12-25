@@ -6,7 +6,7 @@
 
 #include <QTest>
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include "../clients/bugclient.h"
 #include "../clients/productclient.h"
@@ -67,7 +67,7 @@ public:
 
     [[nodiscard]] APIJob *post(const QString &path, const QByteArray &data, const Query &query = Query()) const override
     {
-        qDebug() << path << query.toString();
+        sonicDebug() << path << query.toString();
         if (path == "/bug" && query.isEmpty()) {
             QJsonParseError e;
             auto doc = QJsonDocument::fromJson(data, &e);

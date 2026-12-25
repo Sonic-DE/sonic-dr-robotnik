@@ -29,7 +29,6 @@
 #include "crashedapplication.h"
 #include "debuggermanager.h"
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
 #include "parser/backtraceparser.h"
 #include "productmapping.h"
 #include "safe_strerror.h"
@@ -37,6 +36,7 @@
 #include "sentryscope.h"
 #include "settings.h"
 #include "systeminformation.h"
+#include <Sonic/Logging/Log>
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
@@ -58,7 +58,7 @@ UnameValues unameValues()
     struct utsname name{};
     if (uname(&name) == -1) {
         const auto error = u"uname failed: %1"_s.arg(QString::fromUtf8(safe_strerror(errno)));
-        qCWarning(DRKONQI_LOG) << qUtf8Printable(error);
+        sonicWarning() << qUtf8Printable(error);
         return {.kernelVersion = error, .rawDescription = error};
     }
 
@@ -776,10 +776,10 @@ bool ReportInterface::hasCrashEventSent() const
 
 bool ReportInterface::isCrashEventSendingEnabled() const
 {
-    qCDebug(DRKONQI_LOG) << "sentry:" << Settings::self()->sentry() //
-                         << "forceSentry:" << m_forceSentry //
-                         << "hasDeletedFiles:" << DrKonqi::crashedApplication()->hasDeletedFiles() //
-                         << "targetsBugzilla:" << DrKonqi::crashedApplication()->bugReportAddress().isKdeBugzilla();
+    sonicDebug() << "sentry:" << Settings::self()->sentry() //
+                 << "forceSentry:" << m_forceSentry //
+                 << "hasDeletedFiles:" << DrKonqi::crashedApplication()->hasDeletedFiles() //
+                 << "targetsBugzilla:" << DrKonqi::crashedApplication()->bugReportAddress().isKdeBugzilla();
     const auto enabled = Settings::self()->sentry() || m_forceSentry;
     return enabled && !DrKonqi::crashedApplication()->hasDeletedFiles() && DrKonqi::crashedApplication()->bugReportAddress().isKdeBugzilla();
 }
@@ -792,7 +792,7 @@ void ReportInterface::setSendWhenReady(bool send)
 
 void ReportInterface::maybePickUpPostbox()
 {
-    qWarning() << Q_FUNC_INFO;
+    sonicWarning() << Q_FUNC_INFO;
     if (m_sendWhenReady && !m_sentryPostbox.hasDelivered() && m_sentryPostbox.isReadyToDeliver()) {
         m_sentryPostbox.deliver();
     }
@@ -806,7 +806,7 @@ void ReportInterface::sendSentryReport()
 
 void ReportInterface::trySentry()
 {
-    qCDebug(DRKONQI_LOG) << "trying sentry?" << isCrashEventSendingEnabled() << !m_tryingSentry;
+    sonicDebug() << "trying sentry?" << isCrashEventSendingEnabled() << !m_tryingSentry;
     if (isCrashEventSendingEnabled() && !m_tryingSentry) {
         m_tryingSentry = true;
         metaObject()->invokeMethod(this, [this] {

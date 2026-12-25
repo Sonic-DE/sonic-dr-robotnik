@@ -21,7 +21,6 @@ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
-include(ECMQtDeclareLoggingCategory)
 include(ECMAddTests)
 include(ECMMarkAsTest)
 include(CheckFunctionExists)
@@ -74,6 +73,8 @@ find_package(
         StatusNotifierItem
 )
 
+find_package(SonicLogging ${KF6_MIN_VERSION} CONFIG REQUIRED)
+
 ecm_find_qmlmodule(org.kde.kirigami 2.20)
 ecm_find_qmlmodule(org.kde.kitemmodels 1.0)
 ecm_find_qmlmodule(org.kde.syntaxhighlighting 1.0)
@@ -110,12 +111,6 @@ file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES *.cpp *.h)
 list(FILTER ALL_CLANG_FORMAT_SOURCE_FILES EXCLUDE REGEX ".*\\.ccls-cache/.*")
 kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})
 kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
-
-ecm_qt_install_logging_categories(
-    EXPORT DRKONQI
-    FILE drkonqi.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)
 
 ki18n_install(po)
 

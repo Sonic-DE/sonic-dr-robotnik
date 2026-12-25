@@ -16,7 +16,7 @@
 
 #include "crashedapplication.h"
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -88,7 +88,7 @@ bool Debugger::isInstalled() const
 {
     QString tryexec = tryExec();
     if (tryexec.isEmpty()) {
-        qCDebug(DRKONQI_LOG) << "tryExec of" << codeName() << "is empty!";
+        sonicDebug() << "tryExec of" << codeName() << "is empty!";
         return false;
     }
 
@@ -167,8 +167,8 @@ Debugger Debugger::findDebugger(const QList<Debugger> &debuggers, const QString 
     Debugger firstKnownGoodDebugger;
     Debugger preferredDebugger;
     for (const Debugger &debugger : debuggers) {
-        qCDebug(DRKONQI_LOG) << "Check debugger if" << debugger.displayName() << "[" << debugger.codeName() << "]"
-                             << "is installed:" << debugger.isInstalled();
+        sonicDebug() << "Check debugger if" << debugger.displayName() << "[" << debugger.codeName() << "]"
+                     << "is installed:" << debugger.isInstalled();
         if (!firstKnownGoodDebugger.isValid() && debugger.isInstalled()) {
             firstKnownGoodDebugger = debugger;
         }
@@ -184,7 +184,7 @@ Debugger Debugger::findDebugger(const QList<Debugger> &debuggers, const QString 
         if (firstKnownGoodDebugger.isValid()) {
             preferredDebugger = firstKnownGoodDebugger;
         } else {
-            qCWarning(DRKONQI_LOG) << "Unable to find an internal debugger that can work with the crash backend";
+            sonicWarning() << "Unable to find an internal debugger that can work with the crash backend";
         }
     }
 

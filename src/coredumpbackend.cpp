@@ -15,7 +15,6 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
-#include <QDebug>
 #include <QDirIterator>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -35,8 +34,8 @@
 #include "debugger.h"
 #include "debuggermanager.h"
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
 #include "linuxprocmapsparser.h"
+#include <Sonic/Logging/Log>
 #include <coredumpexcavator.h>
 
 using namespace std::chrono_literals;
@@ -64,26 +63,26 @@ QList<EntriesHash> collectLogs(const QByteArray &cursor, sd_journal *context, co
 
     sd_journal_flush_matches(context);
     if (auto err = sd_journal_seek_cursor(context, cursor.constData()); err != 0) {
-        qCWarning(DRKONQI_LOG) << errnoError(u"Failed to seek to cursor"_s, -err);
+        sonicWarning() << errnoError(u"Failed to seek to cursor"_s, -err);
         return {};
     }
 
     // make the cursor the current entry so we can read its time
     if (auto err = sd_journal_next(context); err < 0) {
-        qCWarning(DRKONQI_LOG) << errnoError(u"Failed to read cursor"_s, -err);
+        sonicWarning() << errnoError(u"Failed to read cursor"_s, -err);
         return {};
     }
 
     uint64_t core_time = 0;
     sd_id128_t boot_id;
     if (auto err = sd_journal_get_monotonic_usec(context, &core_time, &boot_id); err != 0) {
-        qCWarning(DRKONQI_LOG) << errnoError(u"Failed to get core time"_s, -err);
+        sonicWarning() << errnoError(u"Failed to get core time"_s, -err);
         return {};
     }
 
     for (const auto &match : matches) {
         if (sd_journal_add_match(context, qUtf8Printable(match), 0) != 0) {
-            qCWarning(DRKONQI_LOG) << "Failed to install custom match:" << match;
+            sonicWarning() << "Failed to install custom match:" << match;
             return {};
         }
     }
@@ -93,14 +92,14 @@ QList<EntriesHash> collectLogs(const QByteArray &cursor, sd_journal *context, co
     for (int i = 0; i < maxBacklog; i++) {
         if (auto err = sd_journal_previous(context); err <= 0) { // end of data
             if (err < 0) { // error
-                qCWarning(DRKONQI_LOG) << errnoError(u"Failed to seek previous entry"_s, -err);
+                sonicWarning() << errnoError(u"Failed to seek previous entry"_s, -err);
             }
             break;
         }
 
         uint64_t time = 0;
         if (auto err = sd_journal_get_monotonic_usec(context, &time, &boot_id); err != 0) {
-            qCWarning(DRKONQI_LOG) << errnoError(u"Failed to get entry time"_s, -err);
+            sonicWarning() << errnoError(u"Failed to get entry time"_s, -err);
             break; // don't know when this entry is from, assume it's old
         }
 
@@ -122,7 +121,7 @@ QList<EntriesHash> collectLogs(const QByteArray &cursor, sd_journal *context, co
             QByteArray entry(static_cast<const char *>(data), dataSize);
             const auto offset = entry.indexOf('=');
             if (offset < 0) {
-                qCWarning(DRKONQI_LOG) << "this entry looks funny it has no separating = character" << entry;
+                sonicWarning() << "this entry looks funny it has no separating = character" << entry;
                 continue;
             }
 
@@ -142,7 +141,7 @@ bool CoredumpBackend::init()
 {
     Q_ASSERT(!metadataPath().isEmpty());
     Q_ASSERT_X(QFile::exists(metadataPath()), static_cast<const char *>(Q_FUNC_INFO), qUtf8Printable(metadataPath()));
-    qCDebug(DRKONQI_LOG) << "loading metadata" << metadataPath();
+    sonicDebug() << "loading metadata" << metadataPath();
 
     QFile file(metadataPath());
     if (!file.open(QFile::ReadOnly)) {
@@ -159,14 +158,14 @@ bool CoredumpBackend::init()
     AbstractDrKonqiBackend::init(); // calls constructCrashedApplication -> we need to have our members set before calling it
 
     if (crashedApplication()->pid() <= 0) {
-        qCWarning(DRKONQI_LOG) << "Invalid pid specified or it wasn't found in journald.";
+        sonicWarning() << "Invalid pid specified or it wasn't found in journald.";
         return false;
     }
 
     connect(ReportInterface::self(), &ReportInterface::crashEventSent, this, [] {
         QFile file(metadataPath());
         if (!file.open(QFile::ReadWrite)) {
-            qCWarning(DRKONQI_LOG) << "Failed to open for writing" << metadataPath();
+            sonicWarning() << "Failed to open for writing" << metadataPath();
             return;
         }
         auto object = QJsonDocument::fromJson(file.readAll()).object();
@@ -244,8 +243,8 @@ CrashedApplication *CoredumpBackend::constructCrashedApplication()
     m_crashedApplication->m_gpu = m_metadata[u"kcrash-gpu"_s].toObject().toVariantHash();
     m_crashedApplication->m_crashingThreadName = QString::fromUtf8(m_journalEntry["COREDUMP_THREAD_NAME"]);
 
-    qCDebug(DRKONQI_LOG) << "Executable is:" << executable.absoluteFilePath();
-    qCDebug(DRKONQI_LOG) << "Executable exists:" << executable.exists();
+    sonicDebug() << "Executable is:" << executable.absoluteFilePath();
+    sonicDebug() << "Executable exists:" << executable.exists();
 
     return m_crashedApplication.get();
 }
@@ -255,7 +254,7 @@ DebuggerManager *CoredumpBackend::constructDebuggerManager()
     const QList<Debugger> internalDebuggers = Debugger::availableInternalDebuggers(CORE_BACKEND_TYPE);
 
     const Debugger preferredDebugger(Debugger::findDebugger(internalDebuggers, QStringLiteral("gdb")));
-    qCDebug(DRKONQI_LOG) << "Using debugger:" << preferredDebugger.codeName();
+    sonicDebug() << "Using debugger:" << preferredDebugger.codeName();
 
     m_debuggerManager = new DebuggerManager(preferredDebugger, this);
     return m_debuggerManager;
@@ -312,21 +311,21 @@ bool CoredumpBackend::resolveApplicationNotResponding() const
 
     const auto bootId = m_journalEntry.value("_BOOT_ID"_ba);
     if (bootId.isEmpty()) {
-        qCWarning(DRKONQI_LOG) << "Ignoring potential ANR because we found no bootid in the journal";
+        sonicWarning() << "Ignoring potential ANR because we found no bootid in the journal";
         return false;
     }
 
     bool ok = false;
     auto coreTimeSinceEpochInt = m_journalEntry["COREDUMP_TIMESTAMP"].toLong(&ok);
     if (!ok) {
-        qCWarning(DRKONQI_LOG) << "Ignoring potential ANR because we found no core time in the journal";
+        sonicWarning() << "Ignoring potential ANR because we found no core time in the journal";
         return false;
     }
     const std::chrono::microseconds coreTimeSinceEpoch(coreTimeSinceEpochInt);
 
     const auto exe = QFileInfo(QString::fromUtf8(m_journalEntry["COREDUMP_EXE"])).baseName();
     if (exe.isEmpty()) {
-        qCWarning(DRKONQI_LOG) << "Ignoring potential ANR because we found no exe in the journal";
+        sonicWarning() << "Ignoring potential ANR because we found no exe in the journal";
         return false;
     }
 
@@ -344,7 +343,7 @@ bool CoredumpBackend::applicationNotRespondingFileExists(const QString &exe,
         const auto parts = QStringView(name).split('.'_L1);
         constexpr auto partsCount = 5;
         if (parts.size() != partsCount) {
-            qCWarning(DRKONQI_LOG) << "unexpected part count when parsing ANR file" << name << parts;
+            sonicWarning() << "unexpected part count when parsing ANR file" << name << parts;
             continue;
         }
         const auto &partExe = parts[0];
@@ -366,7 +365,7 @@ bool CoredumpBackend::applicationNotRespondingFileExists(const QString &exe,
             continue;
         }
         if (partTime - coreTimeSinceEpoch > 60s) {
-            qCDebug(DRKONQI_LOG) << "Ignoring potential ANR the time delta is too great" << name << partTime << coreTimeSinceEpoch;
+            sonicDebug() << "Ignoring potential ANR the time delta is too great" << name << partTime << coreTimeSinceEpoch;
             continue;
         }
         return true;

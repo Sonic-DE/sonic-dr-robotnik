@@ -10,6 +10,7 @@
 
 #include <KNotification>
 #include <KTerminalLauncherJob>
+#include <Sonic/Logging/Log>
 
 #include "../coredump.h"
 
@@ -55,7 +56,7 @@ bool DevNotifierTruck::handle(const Coredump &dump)
             job->setProcessEnvironment(QProcessEnvironment::systemEnvironment());
             connect(job, &KJob::result, this, [job] {
                 if (job->error() != KJob::NoError) {
-                    qWarning() << job->errorText();
+                    sonicWarning() << job->errorText();
                 }
                 qApp->exit(0);
             });

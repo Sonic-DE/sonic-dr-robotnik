@@ -5,6 +5,8 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 #include <sentrydsns.h>
 
 #include "sentryfilereply.h"
@@ -22,14 +24,14 @@ public:
             return new FileReply(QFINDTESTDATA("data/dsns.json"));
         }
 
-        qWarning() << "unhandled request" << request.url();
+        sonicWarning() << "unhandled request" << request.url();
         Q_ASSERT(false);
         return nullptr;
     }
 
     SentryReply *post(const QNetworkRequest &request, const QByteArray &) override
     {
-        qWarning() << "unhandled request" << request.url();
+        sonicWarning() << "unhandled request" << request.url();
         Q_ASSERT(false);
         return nullptr;
     }

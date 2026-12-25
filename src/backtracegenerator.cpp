@@ -11,7 +11,7 @@
 
 #include "config-drkonqi.h"
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QFutureWatcher>
 #include <QLockFile>
@@ -43,17 +43,17 @@ Q_GLOBAL_STATIC(MemoryFence, s_fence)
 bool isMeteredNetwork()
 {
     if (!QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::Metered)) {
-        qCDebug(DRKONQI_LOG) << "Failed to load QNetworkInformation backend";
+        sonicDebug() << "Failed to load QNetworkInformation backend";
         return false;
     }
 
     if (!QNetworkInformation::instance()) {
-        qCDebug(DRKONQI_LOG) << "No QNetworkInformation instance";
+        sonicDebug() << "No QNetworkInformation instance";
         return false;
     }
 
     const auto metered = QNetworkInformation::instance()->isMetered();
-    qCDebug(DRKONQI_LOG) << "Is metered:" << metered;
+    sonicDebug() << "Is metered:" << metered;
     return metered;
 }
 
@@ -77,7 +77,7 @@ BacktraceGenerator::BacktraceGenerator(const Debugger &debugger, QObject *parent
         const QString lockDir = QDir::homePath() + "/.local/share/drkonqi/"_L1;
         if (!QDir().exists(lockDir)) {
             if (!QDir().mkpath(lockDir)) {
-                qCWarning(DRKONQI_LOG) << "Failed to create lock path. Continuing without lock." << lockDir;
+                sonicWarning() << "Failed to create lock path. Continuing without lock." << lockDir;
                 return nullptr;
             }
         }
@@ -93,7 +93,7 @@ BacktraceGenerator::BacktraceGenerator(const Debugger &debugger, QObject *parent
 BacktraceGenerator::~BacktraceGenerator()
 {
     if (m_proc && m_proc->state() == QProcess::Running) {
-        qCWarning(DRKONQI_LOG) << "Killing running debugger instance";
+        sonicWarning() << "Killing running debugger instance";
         m_proc->disconnect(this);
         m_proc->terminate();
         if (!m_proc->waitForFinished(10000)) {
@@ -121,7 +121,7 @@ void BacktraceGenerator::start()
     m_parsedBacktrace.clear();
 
     if (!m_debugger.isValid() || !m_debugger.isInstalled()) {
-        qCWarning(DRKONQI_LOG) << "Debugger valid" << m_debugger.isValid() << "installed" << m_debugger.isInstalled();
+        sonicWarning() << "Debugger valid" << m_debugger.isValid() << "installed" << m_debugger.isInstalled();
         m_state = FailedToStart;
         Q_EMIT stateChanged();
         Q_EMIT failedToStart();
@@ -221,7 +221,7 @@ void BacktraceGenerator::slotProcessExited(int exitCode, QProcess::ExitStatus ex
         const QString sentryPayloadFile = m_tempDirectory->path() + QLatin1String("/sentry_payload.json");
         QFile file(sentryPayloadFile);
         if (!file.open(QFile::ReadOnly)) {
-            qCWarning(DRKONQI_LOG) << "Could not open sentry payload file" << sentryPayloadFile;
+            sonicWarning() << "Could not open sentry payload file" << sentryPayloadFile;
             return {};
         }
         return file.readAll();
@@ -239,7 +239,7 @@ void BacktraceGenerator::slotOnErrorOccurred(QProcess::ProcessError error)
         return;
     }
 
-    qCWarning(DRKONQI_LOG) << "Debugger process had an error" << error << m_proc->program() << m_proc->arguments() << m_proc->environment();
+    sonicWarning() << "Debugger process had an error" << error << m_proc->program() << m_proc->arguments() << m_proc->environment();
 
     // make very sure the process is getting discarded, otherwise retry operations won't work
     resetProcessAndUnlock();
@@ -274,28 +274,28 @@ void BacktraceGenerator::setBackendPrepared()
     Q_ASSERT(m_state == Loading);
 
     if (!m_lockFile) {
-        qCDebug(DRKONQI_LOG) << "No lock file. Starting without lock.";
+        sonicDebug() << "No lock file. Starting without lock.";
         startProcess();
         return;
     }
 
     if (m_lockFile->isLocked()) {
-        qCDebug(DRKONQI_LOG) << "Already have lock."; // shouldn't really happen but if it does, let's just roll with it
+        sonicDebug() << "Already have lock."; // shouldn't really happen but if it does, let's just roll with it
         startProcess();
         return;
     }
 
     if (m_lockWatcher) {
-        qCDebug(DRKONQI_LOG) << "Already waiting for a lock."; // shouldn't happen either but lock must not be called twice say the docs
+        sonicDebug() << "Already waiting for a lock."; // shouldn't happen either but lock must not be called twice say the docs
         return;
     }
 
-    qCDebug(DRKONQI_LOG) << "Trying to get debugger lock";
+    sonicDebug() << "Trying to get debugger lock";
     if (!m_lockFile->tryLock(50ms)) {
-        qCDebug(DRKONQI_LOG) << "Failed to get lock, locking in a thread instead.";
+        sonicDebug() << "Failed to get lock, locking in a thread instead.";
         m_lockWatcher = new QFutureWatcher<bool>(this);
         connect(m_lockWatcher, &QFutureWatcher<bool>::finished, this, [this] {
-            qCDebug(DRKONQI_LOG) << "Delayed lock acquired";
+            sonicDebug() << "Delayed lock acquired";
             m_lockWatcher->deleteLater();
             m_lockWatcher = nullptr;
             startProcess();
@@ -321,7 +321,7 @@ void BacktraceGenerator::setBackendPrepared()
 
 void BacktraceGenerator::startProcess()
 {
-    qCDebug(DRKONQI_LOG) << "Starting process";
+    sonicDebug() << "Starting process";
 
     // they should always be null before entering this function.
     Q_ASSERT(!m_proc);
@@ -351,7 +351,7 @@ void BacktraceGenerator::startProcessInternal()
         m_tempDirectory = std::make_unique<QTemporaryDir>();
     }
     if (!m_tempDirectory->isValid()) {
-        qCWarning(DRKONQI_LOG) << "Failed to create temporary directory for generator!";
+        sonicWarning() << "Failed to create temporary directory for generator!";
     } else {
         m_proc->setEnv(QStringLiteral("DRKONQI_TMP_DIR"), m_tempDirectory->path());
         m_proc->setEnv(QStringLiteral("DRKONQI_VERSION"), QStringLiteral(PROJECT_VERSION));
@@ -378,7 +378,7 @@ void BacktraceGenerator::startProcessInternal()
     auto preamble = new QTemporaryFile(m_proc);
     // The debugger reads its commands from these files; without them it can't run.
     if (!m_temp->open() || !preamble->open()) {
-        qCWarning(DRKONQI_LOG) << "Cannot create the debugger command files" << m_temp->errorString() << preamble->errorString();
+        sonicWarning() << "Cannot create the debugger command files" << m_temp->errorString() << preamble->errorString();
         resetProcessAndUnlock();
         m_state = FailedToStart;
         Q_EMIT stateChanged();
@@ -416,7 +416,7 @@ void BacktraceGenerator::startProcessInternal()
         Q_EMIT MemoryPressure::instance()->monitoring(pid);
         QFile adj("/proc/"_L1 + QString::number(pid) + "/oom_score_adj"_L1);
         if (!adj.open(QIODevice::WriteOnly)) {
-            qCWarning(DRKONQI_LOG) << "Failed to open oom_score_adj for pid" << pid << adj.errorString();
+            sonicWarning() << "Failed to open oom_score_adj for pid" << pid << adj.errorString();
             return;
         }
         adj.write("1000\n"_ba);
@@ -425,7 +425,7 @@ void BacktraceGenerator::startProcessInternal()
     connect(m_proc, static_cast<void (KProcess::*)(int, QProcess::ExitStatus)>(&KProcess::finished), this, &BacktraceGenerator::slotProcessExited);
     connect(m_proc, &KProcess::errorOccurred, this, &BacktraceGenerator::slotOnErrorOccurred);
 
-    qCDebug(DRKONQI_LOG) << "Starting debugger" << m_proc->program() << m_proc->arguments();
+    sonicDebug() << "Starting debugger" << m_proc->program() << m_proc->arguments();
     m_rawTraceUrl.clear();
     m_rawTraceBytes.clear();
     m_rawTraceBytes += u"Starting debugger %1\n"_s.arg(m_proc->program().join(' '_L1)).toUtf8();
@@ -461,7 +461,7 @@ void BacktraceGenerator::memoryConstrainProc()
         // Nothing to do with arguments. Everything is enabled.
         break;
     }
-    qWarning() << "adjusting gdb profile for size" << s_fence->size();
+    sonicWarning() << "adjusting gdb profile for size" << s_fence->size();
     m_proc->setArguments(arguments);
     Q_EMIT crampedMemoryChanged();
 }
@@ -507,7 +507,7 @@ QUrl BacktraceGenerator::rawTraceUrlAndDoNotAutoRemove()
 
     QTemporaryFile file{QDir::tempPath() + QLatin1String("/drkonqi.XXXXXX.txt")};
     if (!file.open()) {
-        qCWarning(DRKONQI_LOG) << "Failed to open temporary file. Won't be able to capture output!" << file.error() << file.errorString();
+        sonicWarning() << "Failed to open temporary file. Won't be able to capture output!" << file.error() << file.errorString();
         return {};
     }
 
@@ -515,7 +515,7 @@ QUrl BacktraceGenerator::rawTraceUrlAndDoNotAutoRemove()
     while (offset < m_rawTraceBytes.size()) {
         auto written = file.write(m_rawTraceBytes.data() + offset);
         if (written == -1) {
-            qCWarning(DRKONQI_LOG) << "Error while writing raw trace file" << file.error() << file.errorString();
+            sonicWarning() << "Error while writing raw trace file" << file.error() << file.errorString();
             return {};
         }
         offset += written;

@@ -11,8 +11,8 @@
 #include <QNetworkReply>
 #include <QTimer>
 
-#include "bugzilla_debug.h"
 #include "exceptions.h"
+#include <Sonic/Logging/Log>
 
 namespace Bugzilla
 {
@@ -53,7 +53,7 @@ void APIJob::connectNotify(const QMetaMethod &signal)
         QMetaObject::invokeMethod(
             this,
             [this] {
-                qCDebug(BUGZILLA_LOG) << "auto starting";
+                sonicDebug() << "auto starting";
                 start();
             },
             Qt::QueuedConnection);

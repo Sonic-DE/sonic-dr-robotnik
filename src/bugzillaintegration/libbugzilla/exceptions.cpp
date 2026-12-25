@@ -7,7 +7,7 @@
 #include "exceptions.h"
 
 #include "apijob.h"
-#include "bugzilla_debug.h"
+#include <Sonic/Logging/Log>
 
 namespace Bugzilla
 {
@@ -31,7 +31,7 @@ APIException::APIException(const QJsonObject &object)
         m_isError = true;
     }
     if (m_isError) {
-        qCWarning(BUGZILLA_LOG) << "APIException:" << object.toVariantHash();
+        sonicWarning() << "APIException:" << object.toVariantHash();
     }
 }
 
@@ -60,7 +60,7 @@ ProtocolException::ProtocolException(const APIJob *job)
     : Exception()
     , m_job(job)
 {
-    qCWarning(BUGZILLA_LOG) << "ProtocolException:" << whatString() << job->error() << job->errorText() << job->errorString();
+    sonicWarning() << "ProtocolException:" << whatString() << job->error() << job->errorText() << job->errorString();
 }
 
 ProtocolException::ProtocolException(const ProtocolException &other)
@@ -96,7 +96,7 @@ const char *Exception::what() const noexcept
 RuntimeException::RuntimeException(const QString &reason)
     : m_reason(reason)
 {
-    qCWarning(BUGZILLA_LOG) << "RuntimeException:" << whatString();
+    sonicWarning() << "RuntimeException:" << whatString();
 }
 
 QString RuntimeException::whatString() const

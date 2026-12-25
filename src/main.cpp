@@ -17,7 +17,6 @@
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusReply>
-#include <QDebug>
 #include <QFile>
 #include <QIcon>
 #include <QTemporaryFile>
@@ -28,6 +27,7 @@
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <KSignalHandler>
+#include <Sonic/Logging/Logging>
 #ifdef Q_OS_MACOS
 #include <KWindowSystem>
 #endif
@@ -44,6 +44,8 @@
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi")
 
 static const char version[] = PROJECT_VERSION;
 
@@ -103,7 +105,7 @@ void requestDrKonqiDialog(bool /*restarted*/, bool interactionAllowed)
         openDrKonqiDialog(DrKonqiDialog::GoTo::Main);
     });
     QObject::connect(statusNotifier, &StatusNotifier::sentryActivated, qApp, [] {
-        qDebug() << "Sending report to sentry automatically";
+        sonicDebug() << "Sending report to sentry automatically";
         openDrKonqiDialog(DrKonqiDialog::GoTo::Sentry);
     });
 }
@@ -129,6 +131,9 @@ int main(int argc, char *argv[])
         exit(255);
     }
 #endif
+
+    // After dropping privileges, so the log goes to the user's state directory.
+    Sonic::Logging::install();
 
     // Session management is not needed, do not even connect in order to survive longer than ksmserver.
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
@@ -226,7 +231,7 @@ int main(int argc, char *argv[])
     if (!parser.parse(app.arguments())) {
         const QStringList unknownOptionNames = parser.unknownOptionNames();
         for (const QString &option : unknownOptionNames) {
-            qWarning() << "Unknown option" << option << " - ignoring it.";
+            sonicWarning() << "Unknown option" << option << " - ignoring it.";
             parser.addOption(QCommandLineOption(option));
         }
     }

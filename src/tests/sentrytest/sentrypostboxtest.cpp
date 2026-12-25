@@ -6,6 +6,8 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 #include <sentrypostbox.h>
 
 #include "sentryfilereply.h"
@@ -23,7 +25,7 @@ public:
             return new FileReply(QFINDTESTDATA("data/dsns.json"));
         }
 
-        qWarning() << "unhandled request" << request.url();
+        sonicWarning() << "unhandled request" << request.url();
         Q_ASSERT(false);
         return nullptr;
     }
@@ -34,7 +36,7 @@ public:
             return new FileReply("/dev/null"_L1);
         }
 
-        qWarning() << "unhandled request" << request.url();
+        sonicWarning() << "unhandled request" << request.url();
         Q_ASSERT(false);
         return nullptr;
     }

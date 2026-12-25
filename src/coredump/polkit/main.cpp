@@ -17,9 +17,13 @@
 #include <polkitqt1-agent-session.h>
 #include <polkitqt1-authority.h>
 
+#include <Sonic/Logging/Logging>
+
 #include <coredumpexcavator.h>
 
 using namespace Qt::StringLiterals;
+
+SONIC_LOGGING_COMPONENT("org.sonicde.drkonqi.polkithelper")
 
 namespace
 {
@@ -38,7 +42,7 @@ public Q_SLOTS:
         auto loopLock = std::make_shared<QEventLoopLocker>();
 
         if (!isAuthorized(coreName)) {
-            qWarning() << "not authorized";
+            sonicWarning() << "not authorized";
             sendErrorReply(QDBusError::AccessDenied);
             return;
         }
@@ -58,7 +62,7 @@ public Q_SLOTS:
         if (dupeFileDescriptor == -1) {
             const auto error = errno;
             const QString errorString = u"Failed to duplicate file descriptor: (%1) %2"_s.arg(QString::number(error), QString::fromUtf8(strerror(error)));
-            qWarning() << errorString;
+            sonicWarning() << errorString;
             sendErrorReply(QDBusError::InternalError, errorString);
             return;
         }
@@ -95,7 +99,7 @@ private:
                                                                    });
 
         if (authority->hasError()) {
-            qWarning() << authority->lastError() << authority->errorDetails();
+            sonicWarning() << authority->lastError() << authority->errorDetails();
             authority->clearError();
             return false;
         }
@@ -114,17 +118,18 @@ private:
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
     app.setQuitLockEnabled(true);
 
     Helper helper;
 
     if (!QDBusConnection::systemBus().registerObject(QStringLiteral("/"), &helper, QDBusConnection::ExportAllSlots)) {
-        qWarning() << "Failed to register the daemon object" << QDBusConnection::systemBus().lastError().message();
+        sonicWarning() << "Failed to register the daemon object" << QDBusConnection::systemBus().lastError().message();
         return 1;
     }
     if (!QDBusConnection::systemBus().registerService(QStringLiteral("org.kde.drkonqi"))) {
-        qWarning() << "Failed to register the service" << QDBusConnection::systemBus().lastError().message();
+        sonicWarning() << "Failed to register the service" << QDBusConnection::systemBus().lastError().message();
         return 1;
     }
 

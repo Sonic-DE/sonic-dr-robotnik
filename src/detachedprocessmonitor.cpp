@@ -4,7 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "detachedprocessmonitor.h"
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <chrono>
 #include <errno.h>
@@ -30,7 +30,7 @@ void DetachedProcessMonitor::timerEvent(QTimerEvent *event)
 {
     Q_ASSERT(m_pid != 0);
     if (::kill(m_pid, 0) < 0) {
-        qCDebug(DRKONQI_LOG) << "Process" << m_pid << "finished. kill(2) returned errno:" << errno;
+        sonicDebug() << "Process" << m_pid << "finished. kill(2) returned errno:" << errno;
         killTimer(event->timerId());
         m_pid = 0;
         Q_EMIT processFinished();

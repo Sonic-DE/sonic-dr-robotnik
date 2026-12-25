@@ -4,7 +4,7 @@
 # Core library ideally only depending on Qt::Core and KCoreAddons.
 # Place to put helper code that is used throughout the stack. Both our CoreApps and GUIApps.
 add_library(drkonqi-core STATIC metadata.cpp drkonqipaths.cpp)
-target_link_libraries(drkonqi-core PUBLIC Qt::Core)
+target_link_libraries(drkonqi-core PUBLIC Qt::Core drkonqi-logging)
 target_compile_options(
     drkonqi-core
     PRIVATE

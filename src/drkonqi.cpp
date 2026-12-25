@@ -6,7 +6,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "drkonqi.h"
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <chrono>
 
@@ -89,7 +89,7 @@ public:
 protected:
     void timerEvent(QTimerEvent *event) override
     {
-        qCDebug(DRKONQI_LOG) << "Enabling drkonqi crash catching";
+        sonicDebug() << "Enabling drkonqi crash catching";
         KCrash::setDrKonqiEnabled(true);
         killTimer(event->timerId());
         this->deleteLater();
@@ -105,7 +105,7 @@ bool DrKonqi::init()
         // is not drkonqi already. If it is drkonqi, delay enabling crash catching
         // to prevent recursive crashes (in case it crashes at startup)
         if (crashedApplication()->fakeExecutableBaseName() != QLatin1String("drkonqi")) {
-            qCDebug(DRKONQI_LOG) << "Enabling drkonqi crash catching";
+            sonicDebug() << "Enabling drkonqi crash catching";
             KCrash::setDrKonqiEnabled(true);
         } else {
             new EnableCrashCatchingDelayed;

@@ -16,6 +16,7 @@
 #include <QWaitCondition>
 
 #include <KDirWatch>
+#include <Sonic/Logging/Log>
 
 #include "safe_strerror.h"
 
@@ -92,7 +93,7 @@ protected:
         m_tid = pthread_self();
 
         if (auto ret = sd_event_default(&m_loop); ret < 0) {
-            qWarning() << "Failed to create event loop" << safe_strerror(-ret);
+            sonicWarning() << "Failed to create event loop" << safe_strerror(-ret);
             return;
         }
 
@@ -107,7 +108,7 @@ protected:
                 },
                 this);
             ret < 0) {
-            qWarning() << "Failed to add memory pressure event source" << safe_strerror(-ret);
+            sonicWarning() << "Failed to add memory pressure event source" << safe_strerror(-ret);
             return;
         }
 
@@ -147,7 +148,7 @@ private:
         for (const auto &pid : std::as_const(m_context->m_pids)) {
             kill(pid, SIGKILL);
         }
-        qDebug() << "pressure high. killed" << m_context->m_pids;
+        sonicDebug() << "pressure high. killed" << m_context->m_pids;
         m_context->m_pids.clear();
         Q_EMIT underPressure();
     }

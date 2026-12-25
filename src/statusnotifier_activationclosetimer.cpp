@@ -10,11 +10,11 @@
 
 #include <KIdleTime>
 
-#include "drkonqi_debug.h"
+#include <Sonic/Logging/Log>
 
 void ActivationCloseTimer::refresh()
 {
-    qCDebug(DRKONQI_LOG) << m_idle << m_pendingActivations << m_closeTimer.isActive();
+    sonicDebug() << m_idle << m_pendingActivations << m_closeTimer.isActive();
     if (m_idle) {
         m_closeTimer.stop();
     } else { // not idle

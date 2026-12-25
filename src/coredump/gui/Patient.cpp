@@ -4,12 +4,12 @@
 #include "Patient.h"
 
 #include <QApplication>
-#include <QDebug>
 #include <QDesktopServices>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QProcess>
 #include <QUrl>
+#include <Sonic/Logging/Log>
 
 #include <KApplicationTrader>
 #include <KLocalizedString>
@@ -105,7 +105,7 @@ void Patient::launchDebugger()
     connect(job, &KJob::result, this, [job] {
         job->deleteLater();
         if (job->error() != KJob::NoError) {
-            qWarning() << job->errorText();
+            sonicWarning() << job->errorText();
         }
     });
     job->start();

@@ -5,7 +5,7 @@
 */
 #include "backtraceparsergdb.h"
 #include "backtraceparser_p.h"
-#include "drkonqi_parser_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -84,12 +84,12 @@ void BacktraceLineGdb::parse()
             }
         }
 
-        qCDebug(DRKONQI_PARSER_LOG) << d->m_stackFrameNumber << d->m_functionName << d->m_file << d->m_library;
+        sonicDebug() << d->m_stackFrameNumber << d->m_functionName << d->m_file << d->m_library;
         return;
     }
 
     if (d->m_line.contains(BacktraceParserGdb::KCRASH_INFO_MESSAGE)) {
-        qCDebug(DRKONQI_PARSER_LOG) << "info:" << d->m_line;
+        sonicDebug() << "info:" << d->m_line;
         d->m_type = Info;
         return;
     }
@@ -103,26 +103,26 @@ void BacktraceLineGdb::parse()
                                                            "0x[0-9a-f]+.*|"
                                                            "Current language:.*")));
     if (regExp.match(d->m_line).hasMatch()) {
-        qCDebug(DRKONQI_PARSER_LOG) << "garbage detected:" << d->m_line;
+        sonicDebug() << "garbage detected:" << d->m_line;
         d->m_type = Crap;
         return;
     }
 
     regExp.setPattern(QRegularExpression::anchoredPattern(QStringLiteral("Thread [0-9]+\\s+\\(Thread [0-9a-fx]+\\s+\\(.*\\)\\):\n")));
     if (regExp.match(d->m_line).hasMatch()) {
-        qCDebug(DRKONQI_PARSER_LOG) << "thread start detected:" << d->m_line;
+        sonicDebug() << "thread start detected:" << d->m_line;
         d->m_type = ThreadStart;
         return;
     }
 
     regExp.setPattern(QRegularExpression::anchoredPattern(QStringLiteral("\\[Current thread is [0-9]+ \\(.*\\)\\]\n")));
     if (regExp.match(d->m_line).hasMatch()) {
-        qCDebug(DRKONQI_PARSER_LOG) << "thread indicator detected:" << d->m_line;
+        sonicDebug() << "thread indicator detected:" << d->m_line;
         d->m_type = ThreadIndicator;
         return;
     }
 
-    qCDebug(DRKONQI_PARSER_LOG) << "line" << d->m_line << "did not match";
+    sonicDebug() << "line" << d->m_line << "did not match";
 }
 
 void BacktraceLineGdb::rate()
